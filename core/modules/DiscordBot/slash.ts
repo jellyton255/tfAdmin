@@ -56,7 +56,7 @@ const whitelistCommand: ApplicationCommandDataResolvable = {
 }
 const allowlistCommand: ApplicationCommandDataResolvable = {
     type: ApplicationCommandType.ChatInput,
-    name: 'whitelist',
+    name: 'allowlist',
     description: 'Whitelist embed commands.',
     options: [
         {
