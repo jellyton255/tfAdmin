@@ -8,7 +8,7 @@ import path from 'node:path';
 import type { AddressInfo } from 'node:net';
 import Koa from 'koa';
 import KoaBodyParser from 'koa-bodyparser';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi, type Mock } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { ResourceUpdatedNotificationSchema } from '@modelcontextprotocol/sdk/types.js';
@@ -26,7 +26,7 @@ let whitelistToken: string;
 let actorToken: string;
 let wildcardToken: string;
 let actorDeleted = false;
-let resourceCommand: ReturnType<typeof vi.fn>;
+let resourceCommand: Mock<(...args: unknown[]) => boolean>;
 let resourceReport: { ts: Date; resources: unknown[] } | null = null;
 
 const LIC_A = 'a'.repeat(40);
@@ -74,7 +74,7 @@ beforeAll(async () => {
             actions: { findOne: (id: string) => (id === ban.id ? ban : null) },
         },
     });
-    resourceCommand = vi.fn(() => true);
+    resourceCommand = vi.fn((..._args: unknown[]) => true);
 
     const app = new Koa();
     app.use(KoaBodyParser({ jsonLimit: '64kb' }));

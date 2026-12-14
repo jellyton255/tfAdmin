@@ -25,7 +25,7 @@ const baseConfig = {
 
         // generate manifest.json in outDir
         manifest: true,
-        rollupOptions: {
+        rolldownOptions: {
             input: undefined, //placeholder
 
             output: {
@@ -65,7 +65,7 @@ const baseConfig = {
 export default defineConfig(({ command }) => {
     if (command === 'serve') {
         baseConfig.server.origin = txDevEnv.VITE_URL;
-        baseConfig.build.rollupOptions.input = './src/main.tsx'; // overwrite default .html entry
+        baseConfig.build.rolldownOptions.input = './src/main.tsx'; // overwrite default .html entry
         return baseConfig;
     } else {
         baseConfig.build.sourcemap = true;
