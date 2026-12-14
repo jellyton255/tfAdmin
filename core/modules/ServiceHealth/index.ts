@@ -13,7 +13,7 @@ const STALE_AFTER_MS = POLL_INTERVAL_MS * 2 + REQUEST_TIMEOUT_MS;
 const SERVICE_NAMES = ['database', 'logDelivery', 'playerSaves'] as const;
 type ServiceName = typeof SERVICE_NAMES[number];
 
-const sampleRespSchema = z.object({ now: z.number(), data: z.unknown() });
+const sampleRespSchema = z.object({ now: z.number(), data: z.unknown().optional() });
 const errorRespSchema = z.object({ error: z.string() });
 
 type CachedRead = {

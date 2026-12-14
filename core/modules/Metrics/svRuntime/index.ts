@@ -166,7 +166,7 @@ export default class SvRuntimeMetrics {
         const validation = SvRtServerMemReportSchema.safeParse(payload);
         if (!validation.success) {
             console.verbose.warn('[server_mem_report_invalid] Invalid server memory report payload:');
-            console.verbose.dir(validation.error.errors);
+            console.verbose.dir(validation.error.issues);
             return;
         }
         const { ts, used, limit, rss } = validation.data;

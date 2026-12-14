@@ -126,7 +126,7 @@ const reasonSchema = z.string().trim()
 /** A text field that must hold a whole number within the game's limits. */
 function wholeNumber(name: string, min: number, max: number) {
     return z.string().trim().min(1, `Enter the ${name}.`).pipe(
-        z.coerce.number()
+        z.coerce.number<string>()
             .int(`Enter a whole number for ${name}.`)
             .min(min, `The ${name} must be at least ${min.toLocaleString('en-US')}.`)
             .max(max, `The ${name} must be at most ${max.toLocaleString('en-US')}.`)
@@ -195,7 +195,7 @@ function useCharacterAction(citizenId: string, onDone: () => void) {
 type ActionApi = ReturnType<typeof useCharacterAction>;
 
 /** Parses the form, showing the first problem, and sends the action when it is valid. */
-function submitParsed<Schema extends z.ZodTypeAny>(
+function submitParsed<Schema extends z.ZodType<{ reason: string }>>(
     action: ActionApi,
     schema: Schema,
     values: unknown,
@@ -462,7 +462,7 @@ function EditIdentityForm({ character, action }: FormProps) {
         firstName: namePartSchema,
         lastName: namePartSchema,
         dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter a date of birth.'),
-        gender: z.enum(['0', '1'], { errorMap: () => ({ message: 'Choose a gender.' }) }),
+        gender: z.enum(['0', '1'], { error: 'Choose a gender.' }),
         reason: reasonSchema,
     });
     return (
