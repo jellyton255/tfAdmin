@@ -1,6 +1,7 @@
 import { txDevEnv } from '@core/globalData';
 import Router from '@koa/router';
 import KoaRateLimit from 'koa-ratelimit';
+import type { Middleware } from 'koa';
 
 import * as routes from '@routes/index';
 import { apiAuthMw, hostAuthMw, intercomAuthMw, webAuthMw } from './middlewares/authMws';
@@ -12,7 +13,8 @@ import apiV1Router from '@modules/ApiServer/router'; // everfall:api
  */
 export default () => {
     const router = new Router();
-    const authLimiter = KoaRateLimit({
+    //Untyped context so @koa/router 15 infers the route handler's context instead of koa's default
+    const authLimiter: Middleware<any, any> = KoaRateLimit({
         driver: 'memory',
         db: new Map(),
         duration: txConfig.webServer.limiterMinutes * 60 * 1000, // 15 minutes
