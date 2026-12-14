@@ -1,6 +1,6 @@
 const modulename = 'Logger:FXServer';
 import bytes from 'bytes';
-import type { Options as RfsOptions } from 'rotating-file-stream';
+import type { OptionsWithoutRotate as RfsOptions } from 'rotating-file-stream';
 import { getLogDivider } from '../loggerUtils.js';
 import consoleFactory, { processStdioWriteRaw } from '@lib/console.js';
 import { LoggerBase } from '../LoggerBase.js';

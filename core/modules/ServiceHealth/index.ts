@@ -30,8 +30,7 @@ type CachedRead = {
 async function fetchService(netEndpoint: string, name: ServiceName): Promise<ServiceRead> {
     let resp;
     try {
-        resp = await got.post({
-            url: `http://${netEndpoint}/monitor/services/${name}`,
+        resp = await got.post(`http://${netEndpoint}/monitor/services/${name}`, {
             json: { txAdminToken: txCore.webServer.luaComToken },
             maxRedirects: 0,
             timeout: { request: REQUEST_TIMEOUT_MS },

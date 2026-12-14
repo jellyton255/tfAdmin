@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { streamValues } from 'stream-json/streamers/stream-values.js';
 import { customAlphabet } from 'nanoid/non-secure';
-import dict49 from 'nanoid-dictionary/nolookalikes';
+import { nolookalikes as dict49 } from 'nanoid-dictionary';
 import consoleFactory from '@lib/console';
 import { resolveCFGFilePath, validateFixServerConfig } from '@lib/fxserver/fxsConfigHelper';
 import { msToShortishDuration } from '@lib/misc';

@@ -11,7 +11,7 @@ import { Server as SocketIO } from 'socket.io';
 import WebSocket from './webSocket';
 
 import { customAlphabet } from 'nanoid';
-import dict49 from 'nanoid-dictionary/nolookalikes';
+import { nolookalikes as dict49 } from 'nanoid-dictionary';
 
 import { txDevEnv, txEnv, txHostConfig } from '@core/globalData';
 import router from './router';

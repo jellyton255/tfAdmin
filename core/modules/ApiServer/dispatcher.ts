@@ -1,7 +1,7 @@
 const modulename = 'ApiServer:Webhooks';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { customAlphabet } from 'nanoid';
-import dict49 from 'nanoid-dictionary/nolookalikes';
+import { nolookalikes as dict49 } from 'nanoid-dictionary';
 import { txEnv } from '@core/globalData';
 import consoleFactory from '@lib/console';
 import defaultGot from '@lib/got';

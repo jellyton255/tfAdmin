@@ -13,7 +13,7 @@ const console = consoleFactory(modulename);
     NOTE: I have windows-release dependency mostly just so I know when there are updates to it.
 */
 import os from 'node:os';
-import execa from 'execa';
+import { execa } from 'execa';
 
 // Reference: https://www.gaijin.at/en/lstwinver.php
 // Windows 11 reference: https://docs.microsoft.com/en-us/windows/release-health/windows11-release-information

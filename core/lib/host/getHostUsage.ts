@@ -49,7 +49,7 @@ export default async () => {
 
     //Getting CPU usage
     try {
-        const loads = await si.currentLoad();
+        const loads = await si.cpuCurrentLoad();
         out.cpu.usage = Math.round(loads.currentLoad);
     } catch (error) {
         console.verbose.error('Failed to get CPU usage.');

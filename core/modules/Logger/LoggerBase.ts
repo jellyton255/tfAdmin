@@ -1,6 +1,7 @@
 const modulename = 'Logger:Base';
 import fs from 'node:fs';
 import path from 'node:path';
+import type { Writable } from 'node:stream';
 import * as rfs from 'rotating-file-stream';
 import { cloneDeep, defaultsDeep } from 'lodash-es';
 import consoleFactory from '@lib/console';
@@ -24,8 +25,8 @@ export class LoggerBase {
     constructor(
         basePath: string,
         logName: string,
-        lrDefaultOptions: rfs.Options,
-        lrProfileConfig: rfs.Options | false = false
+        lrDefaultOptions: rfs.OptionsWithoutRotate,
+        lrProfileConfig: rfs.OptionsWithoutRotate | false = false
     ) {
         //Sanity check
         if (!basePath || !logName) throw new Error('Missing constructor parameters');
@@ -48,9 +49,9 @@ export class LoggerBase {
             defaultsDeep(lrOptions, lrDefaultOptions);
         }
 
-        const filenameGenerator: rfs.Generator = (time, index) => {
-            return time
-                ? `${logName}_${getTimeFilename(time)}_${index}.log`
+        const filenameGenerator: rfs.StandardGenerator = (args) => {
+            return args
+                ? `${logName}_${getTimeFilename(args.time)}_${args.index}.log`
                 : `${logName}.log`;
         };
 
@@ -59,7 +60,9 @@ export class LoggerBase {
             this.lrStream.write(getLogDivider('Log Rotated'));
             console.verbose.log(`Rotated file ${filename}`);
         });
-        this.lrStream.on('error', (error) => {
+        //rfs 4 types its events with WritableEventMap, which @types/node 22 does not have
+        const writable: Writable = this.lrStream;
+        writable.on('error', (error) => {
             if ((error as any).code !== 'ERR_STREAM_DESTROYED') {
                 console.verbose.error(error, logName);
                 this.lrErrors++;

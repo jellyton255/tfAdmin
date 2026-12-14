@@ -112,8 +112,7 @@ async function handleValidateRecipeURL(ctx) {
 
     //Make request & validate recipe
     try {
-        const recipeText = await got.get({
-            url: recipeURL,
+        const recipeText = await got.get(recipeURL, {
             timeout: { request: 4500 }
         }).text();
         if (typeof recipeText !== 'string') throw new Error('This URL did not return a string.');
@@ -336,8 +335,7 @@ async function handleSaveDeployerImport(ctx) {
     //Get recipe
     let recipeText;
     try {
-        recipeText = await got.get({
-            url: recipeURL,
+        recipeText = await got.get(recipeURL, {
             timeout: { request: 4500 }
         }).text();
         if (typeof recipeText !== 'string') throw new Error('This URL did not return a string.');

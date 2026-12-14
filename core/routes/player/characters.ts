@@ -88,8 +88,7 @@ export async function lookupCharacters(filter: { licenses: string[] } | { citize
 
     let resp;
     try {
-        resp = await got.post({
-            url: `http://${child.netEndpoint}/monitor/characters`,
+        resp = await got.post(`http://${child.netEndpoint}/monitor/characters`, {
             json: {
                 txAdminToken: txCore.webServer.luaComToken,
                 ...filter,

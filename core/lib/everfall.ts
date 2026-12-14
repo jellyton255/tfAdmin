@@ -34,8 +34,7 @@ export async function runEverfallOperation(
 
     let resp;
     try {
-        resp = await got.post({
-            url: `http://${child.netEndpoint}/monitor/everfall`,
+        resp = await got.post(`http://${child.netEndpoint}/monitor/everfall`, {
             json: { txAdminToken: txCore.webServer.luaComToken, actor, operation, payload },
             maxRedirects: 0,
             timeout: { request: REQUEST_TIMEOUT_MS },

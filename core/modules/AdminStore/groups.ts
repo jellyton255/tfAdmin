@@ -1,5 +1,5 @@
 import { customAlphabet } from 'nanoid';
-import dict49 from 'nanoid-dictionary/nolookalikes';
+import { nolookalikes as dict49 } from 'nanoid-dictionary';
 
 /**
  * Admin groups: admins are assigned to groups, and groups carry the permissions.

@@ -49,8 +49,7 @@ export default async function PlayerCharacterDetail(ctx: AuthedCtx) {
 
     let resp;
     try {
-        resp = await got.post({
-            url: `http://${child.netEndpoint}/monitor/characters/detail`,
+        resp = await got.post(`http://${child.netEndpoint}/monitor/characters/detail`, {
             json: {
                 txAdminToken: txCore.webServer.luaComToken,
                 citizenId: query.data.citizenId,

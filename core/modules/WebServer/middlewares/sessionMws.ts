@@ -8,7 +8,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import consoleFactory from '@lib/console';
 import { Socket } from "socket.io";
-import { parse as cookieParse } from 'cookie';
+import { parseCookie as cookieParse } from 'cookie';
 import { SetOption as KoaCookieSetOption } from "cookies";
 import type { DeepReadonly } from 'utility-types';
 const console = consoleFactory('WebServer:Sessions');

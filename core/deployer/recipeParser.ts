@@ -1,5 +1,5 @@
 const modulename = 'Deployer';
-import YAML from 'js-yaml';
+import { load as loadYaml, JSON_SCHEMA } from 'js-yaml';
 import { txEnv } from '@core/globalData';
 import { default as untypedRecipeEngine } from './recipeEngine.js';
 import consoleFactory from '@lib/console.js';
@@ -60,7 +60,7 @@ const recipeParser = (rawRecipe: string) => {
     //Loads YAML
     let recipe: YamlRecipeType;
     try {
-        recipe = YAML.load(rawRecipe, { schema: YAML.JSON_SCHEMA }) as YamlRecipeType;
+        recipe = loadYaml(rawRecipe, { schema: JSON_SCHEMA }) as YamlRecipeType;
     } catch (error) {
         console.verbose.dir(error);
         throw new Error('invalid yaml');

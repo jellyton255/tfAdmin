@@ -254,8 +254,7 @@ export const fetchDynamicJson = async (
 ): Promise<FetchDynamicJsonError | FetchDynamicJsonSuccess> => {
     let resp: GotResponse<string> | undefined;
     try {
-        resp = await got.get({
-            url: `http://${netEndpoint}/dynamic.json`,
+        resp = await got.get(`http://${netEndpoint}/dynamic.json`, {
             maxRedirects: 0,
             timeout: { request: timeout },
             retry: { limit: 0 },
@@ -372,8 +371,7 @@ type FetchDynamicJsonSuccess = {
 export const fetchInfoJson = async (netEndpoint: string) => {
     let info: any;
     try {
-        info = await got.get({
-            url: `http://${netEndpoint}/info.json`,
+        info = await got.get(`http://${netEndpoint}/info.json`, {
             maxRedirects: 0,
             timeout: { request: 15_000 },
             retry: { limit: 6 },

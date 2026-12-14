@@ -31,7 +31,7 @@
   },
   "homepage": "https://txadmin.gg/",
   "dependencies": {
-    "chalk": "^5.6.2",
+    "chalk": "^6.0.1",
     "dequal": "^2.0.3",
     "humanize-duration": "^3.36.1",
     "jsonrepair": "^3.15.0",

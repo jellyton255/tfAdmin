@@ -1,6 +1,6 @@
 const modulename = 'WebServer:AdminManagerActions';
 import { customAlphabet } from 'nanoid';
-import dict49 from 'nanoid-dictionary/nolookalikes';
+import { nolookalikes as dict49 } from 'nanoid-dictionary';
 import { z } from 'zod';
 import got from '@lib/got';
 import consts from '@shared/consts';
