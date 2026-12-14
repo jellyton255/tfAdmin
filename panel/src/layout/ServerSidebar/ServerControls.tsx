@@ -14,10 +14,10 @@ import { TxConfigState } from '@shared/enums';
 
 const controlButtonsVariants = cva(
     `h-10 sm:h-8 rounded-md transition-colors
-    flex flex-grow items-center justify-center flex-shrink-0
-    border bg-muted shadow-sm
+    flex grow items-center justify-center shrink-0
+    border bg-muted shadow-xs
 
-    focus:outline-none disabled:opacity-50 ring-offset-background  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`,
+    focus:outline-hidden disabled:opacity-50 ring-offset-background  focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`,
     {
         variants: {
             type: {
@@ -133,8 +133,8 @@ export default function ServerControls() {
             <Tooltip>
                 <TooltipTrigger asChild>
                     {fxRunnerState.isIdle ? (
-                        <div className="relative flex flex-grow inset-0">
-                            <div className='absolute inset-0 bg-success animate-pulse rounded blur-sm'></div>
+                        <div className="relative flex grow inset-0">
+                            <div className='absolute inset-0 bg-success animate-pulse rounded blur-xs'></div>
                             <button
                                 onClick={handleStartStop}
                                 className={cn(controlButtonsVariants({ type: 'success' }), 'relative')}

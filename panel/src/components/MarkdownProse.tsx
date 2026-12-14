@@ -34,8 +34,8 @@ const softBreaksOutsideCode = (src: string) => {
 
 
 //MARK: Custom components
-const preBaseClass = 'not-prose p-2 whitespace-pre-wrap [overflow-wrap:_anywhere] break-all rounded bg-muted [.prose-toast_&]:bg-muted/65 [.prose-toast_&>code]:bg-transparent';
-const jsonBlockClass = 'not-prose p-2 rounded bg-muted [.prose-toast_&]:bg-muted/65';
+const preBaseClass = 'not-prose p-2 whitespace-pre-wrap wrap-anywhere break-all rounded bg-muted in-[.prose-toast]:bg-muted/65 [.prose-toast_&>code]:bg-transparent';
+const jsonBlockClass = 'not-prose p-2 rounded bg-muted in-[.prose-toast]:bg-muted/65';
 
 const customComponents: Components = {
     // blockquote: ({ children }) => <blockquote className="border-l-4 border-pink-600 pl-2">{children}</blockquote>,

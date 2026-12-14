@@ -147,7 +147,7 @@ export default function ActionInfoTab({ action, serverTime, tsFetch, setSelected
                 {historical && (
                     <div className="py-0.5 grid grid-cols-3 gap-4 px-0">
                         <dt className="text-sm font-medium leading-6 text-muted-foreground">Historical</dt>
-                        <dd className="text-sm leading-6 col-span-2 mt-0 break-words">
+                        <dd className="text-sm leading-6 col-span-2 mt-0 wrap-break-word">
                             <TxAnchor href={historical.sourceUrl}>Original Discord Post</TxAnchor>
                         </dd>
                     </div>
@@ -161,7 +161,7 @@ export default function ActionInfoTab({ action, serverTime, tsFetch, setSelected
                 {historical?.duration && (
                     <div className="py-0.5 grid grid-cols-3 gap-4 px-0">
                         <dt className="text-sm font-medium leading-6 text-muted-foreground">Original Duration</dt>
-                        <dd className="text-sm leading-6 col-span-2 mt-0 break-words">{historical.duration}</dd>
+                        <dd className="text-sm leading-6 col-span-2 mt-0 wrap-break-word">{historical.duration}</dd>
                     </div>
                 )}
                 {action.type === 'warn' && (
@@ -187,7 +187,7 @@ export default function ActionInfoTab({ action, serverTime, tsFetch, setSelected
                 {action.type === 'ban' && action.appeal && (
                     <div className="py-0.5 grid grid-cols-3 gap-4 px-0">
                         <dt className="text-sm font-medium leading-6 text-muted-foreground">Appeal</dt>
-                        <dd className="text-sm leading-6 col-span-2 mt-0 break-words">
+                        <dd className="text-sm leading-6 col-span-2 mt-0 wrap-break-word">
                             <span className={appealStatusClass[action.appeal.status]}>{appealStatusLabel[action.appeal.status]}</span>
                             {' '}by {action.appeal.author} on <DateTimeCorrected
                                 isDateOnly
@@ -205,7 +205,7 @@ export default function ActionInfoTab({ action, serverTime, tsFetch, setSelected
                 {action.type === 'ban' && action.lengthChanges?.map((change) => (
                     <div key={change.ts} className="py-0.5 grid grid-cols-3 gap-4 px-0">
                         <dt className="text-sm font-medium leading-6 text-muted-foreground">Length Changed</dt>
-                        <dd className="text-sm leading-6 col-span-2 mt-0 break-words">
+                        <dd className="text-sm leading-6 col-span-2 mt-0 wrap-break-word">
                             By {change.author} on <DateTimeCorrected
                                 isDateOnly
                                 className="cursor-help"
@@ -219,7 +219,7 @@ export default function ActionInfoTab({ action, serverTime, tsFetch, setSelected
                 {action.revocation.reason && (
                     <div className="py-0.5 grid grid-cols-3 gap-4 px-0">
                         <dt className="text-sm font-medium leading-6 text-muted-foreground">Revoke Reason</dt>
-                        <dd className="text-sm leading-6 col-span-2 mt-0 whitespace-pre-wrap break-words">{action.revocation.reason}</dd>
+                        <dd className="text-sm leading-6 col-span-2 mt-0 whitespace-pre-wrap wrap-break-word">{action.revocation.reason}</dd>
                     </div>
                 )}
 

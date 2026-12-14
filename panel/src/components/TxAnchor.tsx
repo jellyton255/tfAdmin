@@ -16,7 +16,7 @@ function InnerExternal({ text }: { text: string }) {
             <span className="whitespace-nowrap">
                 {lastWord}
                 <ExternalLinkIcon
-                    className="inline ml-1 mb-1 h-5 -mr-0.5 [.text-sm_&]:h-4 [.text-sm_&]:ml-0 [.text-sm_&]:-mr-1 [.prose-sm_&]:h-4 [.prose-sm_&]:ml-0 [.prose-sm_&]:-mr-0.5 selection:bg-inherit"
+                    className="inline ml-1 mb-1 h-5 -mr-0.5 in-[.text-sm]:h-4 in-[.text-sm]:ml-0 in-[.text-sm]:-mr-1 in-[.prose-sm]:h-4 in-[.prose-sm]:ml-0 in-[.prose-sm]:-mr-0.5 selection:bg-inherit"
                 />
             </span>
         </>

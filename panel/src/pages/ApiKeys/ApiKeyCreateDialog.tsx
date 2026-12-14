@@ -139,7 +139,7 @@ export default function ApiKeyCreateDialog({ isOpen, onClose, onCreated, scopes 
                             <Label htmlFor="apikey-ips">Allowed IPs <span className="text-muted-foreground font-normal">(Optional)</span></Label>
                             <Textarea
                                 id="apikey-ips"
-                                className="font-mono text-xs min-h-[2.5rem]"
+                                className="font-mono text-xs min-h-10"
                                 placeholder={"203.0.113.5\n10.0.0.0/8"}
                                 value={allowedIps}
                                 onChange={(e) => setAllowedIps(e.target.value)}

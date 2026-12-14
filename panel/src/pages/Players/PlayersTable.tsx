@@ -44,9 +44,9 @@ function PlayerRow({ rowData, modalOpener }: PlayerRowProps) {
                     )} />
                 </div>
             </TableCell>
-            <TableCell className='min-w-[8rem] px-4 py-2 border-r'>{msToShortDuration(rowData.playTime * 60_000)}</TableCell>
-            <TableCell className='min-w-[10rem] px-4 py-2 border-r'>{convertRowDateTime(rowData.tsJoined)}</TableCell>
-            <TableCell className='min-w-[10rem] px-4 py-2'>{convertRowDateTime(rowData.tsLastConnection)}</TableCell>
+            <TableCell className='min-w-32 px-4 py-2 border-r'>{msToShortDuration(rowData.playTime * 60_000)}</TableCell>
+            <TableCell className='min-w-40 px-4 py-2 border-r'>{convertRowDateTime(rowData.tsJoined)}</TableCell>
+            <TableCell className='min-w-40 px-4 py-2'>{convertRowDateTime(rowData.tsLastConnection)}</TableCell>
         </TableRow>
     )
 }
@@ -118,7 +118,7 @@ function SortableTableHeader({ label, sortKey, sortingState, setSorting, classNa
         <th
             onClick={onClick}
             className={cn(
-                'py-2 px-4 text-left font-light tracking-wider cursor-pointer hover:bg-zinc-300 hover:dark:bg-zinc-600',
+                'py-2 px-4 text-left font-light tracking-wider cursor-pointer hover:bg-zinc-300 dark:hover:bg-zinc-600',
                 isSorted && 'font-medium dark:bg-zinc-700',
                 className,
             )}

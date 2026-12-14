@@ -102,7 +102,7 @@ function GroupRow({ group, onEdit }: {
             type="button"
             onClick={() => onEdit(group)}
             className="group w-full grid grid-cols-[1fr_auto] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,2fr)_1.5rem] items-center gap-x-4 gap-y-1
-                px-4 py-3 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:bg-muted/50"
+                px-4 py-3 text-left transition-colors hover:bg-muted/50 focus-visible:outline-hidden focus-visible:bg-muted/50"
         >
             <div className="min-w-0">
                 <div className="font-semibold truncate">{group.name}</div>
@@ -150,7 +150,7 @@ function AdminRow({ admin, groupsSummary, staffRank, onEdit, onOpenAccount }: {
             onClick={() => admin.isSelf ? onOpenAccount() : onEdit(admin)}
             className="group w-full grid grid-cols-[1fr_auto] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_1.5rem] items-center gap-x-4 gap-y-1
                 px-4 py-3 text-left transition-colors hover:bg-muted/50 disabled:hover:bg-transparent
-                focus-visible:outline-none focus-visible:bg-muted/50"
+                focus-visible:outline-hidden focus-visible:bg-muted/50"
         >
             <div className="flex items-center gap-2 min-w-0">
                 <span className="font-semibold truncate">{admin.name}</span>

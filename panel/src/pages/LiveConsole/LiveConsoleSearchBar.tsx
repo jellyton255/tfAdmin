@@ -20,7 +20,7 @@ function SearchBarButton({ title, onClick, isActive, children }: ButtonProps) {
             className={cn(
                 "rounded p-0.5",
                 "hover:bg-secondary-foreground hover:text-secondary",
-                "focus:outline-none focus:ring-1 focus:ring-secondary-foreground focus:ring-offset-1x focus:ring-offset-secondary-foreground",
+                "focus:outline-hidden focus:ring-1 focus:ring-secondary-foreground focus:ring-offset-1x focus:ring-offset-secondary-foreground",
                 isActive && 'bg-muted-foreground text-secondary'
             )}
             onClick={onClick}

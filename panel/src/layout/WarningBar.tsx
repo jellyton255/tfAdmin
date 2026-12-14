@@ -61,7 +61,7 @@ export function InnerWarningBar({ titleIcon, title, description, isImportant, ca
     return (
         <div className='fixed top-navbarvh w-full flex justify-center z-40'>
             <div className={cn(
-                "w-full sm:w-[28rem] min-h-9 hover:min-h-32 overflow-hidden sm:rounded-b-md",
+                "w-full sm:w-md min-h-9 hover:min-h-32 overflow-hidden sm:rounded-b-md",
                 "flex flex-col justify-center items-center p-1",
                 "group cursor-default transition-[height] shadow-xl",
                 isImportant ? 'bg-destructive text-destructive-foreground' : 'bg-info text-info-foreground'

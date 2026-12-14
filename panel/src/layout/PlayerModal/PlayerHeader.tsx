@@ -64,11 +64,11 @@ function KeyGroup({ tone, keys }: { tone: Tone; keys: (KeyDef | false)[] }) {
                                 disabled={disabled}
                                 onClick={onClick}
                                 className={cn(
-                                    'flex size-9 items-center justify-center outline-none transition-colors hover:bg-foreground/10 focus-visible:bg-foreground/10 disabled:pointer-events-none disabled:opacity-35',
+                                    'flex size-9 items-center justify-center outline-hidden transition-colors hover:bg-foreground/10 focus-visible:bg-foreground/10 disabled:pointer-events-none disabled:opacity-35',
                                     active && 'bg-foreground/10',
                                 )}
                             >
-                                <Icon className="size-[1.125rem]" />
+                                <Icon className="size-4.5" />
                             </button>
                         </span>
                     </TooltipTrigger>

@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 
 
 const statusBadgeVariants = cva(
-    `rounded-sm text-xs font-semibold px-1 py-[0.125rem] tracking-widest text-center cursor-help`,
+    `rounded-sm text-xs font-semibold px-1 py-0.5 tracking-widest text-center cursor-help`,
     {
         variants: {
             type: {
@@ -204,7 +204,7 @@ export default function ServerStatus() {
     }
 
     return (
-        <div className="flex flex-col gap-[0.375rem]">
+        <div className="flex flex-col gap-1.5">
             <div className="flex justify-between items-center text-muted-foreground text-sm gap-1.5">
                 Server:
                 <StatusBadge

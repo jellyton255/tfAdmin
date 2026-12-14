@@ -203,7 +203,7 @@ export default function SystemLogPage({ pageName }: SystemLogPageProps) {
 
     return (
         <div className="text-primary flex flex-col h-full w-full bg-card border md:rounded-xl overflow-clip">
-            <div className="flex flex-col flex-shrink px-1 sm:px-4 py-2 space-y-4 border-b">
+            <div className="flex flex-col shrink px-1 sm:px-4 py-2 space-y-4 border-b">
                 <div className="flex items-center space-x-2">
                     <svg
                         className="w-4 h-4 text-green-500"
@@ -241,7 +241,7 @@ export default function SystemLogPage({ pageName }: SystemLogPageProps) {
                         <h2 className='text-2xl tracking-wider font-light text-muted-foreground select-none'>
                             Error fetching {pageTitle}:
                         </h2>
-                        <p className='mx-8 max-w-screen-md text-destructive-inline font-mono'>
+                        <p className='mx-8 max-w-(--breakpoint-md) text-destructive-inline font-mono'>
                             {loadError}
                         </p>
                     </div>

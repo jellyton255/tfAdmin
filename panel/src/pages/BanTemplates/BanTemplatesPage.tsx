@@ -187,7 +187,7 @@ function BanTemplatesPageInner() {
     //Rendering
     const canEdit = hasPerm('settings.write');
     return <>
-        <div className="space-y-4 w-full max-w-screen-lg mx-auto">
+        <div className="space-y-4 w-full max-w-(--breakpoint-lg) mx-auto">
             <p className="px-2 md:px-0">
                 Presets appear as dropdown options when banning a player. Each preset has a ladder: the punishment for the 1st, 2nd and later offenses. <br />
                 Preset bans and warns count as offenses for the Offense Window set in Settings, then stop counting but stay in the history. <br />

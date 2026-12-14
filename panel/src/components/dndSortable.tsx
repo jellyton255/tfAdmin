@@ -95,6 +95,8 @@ export function DndSortableGroup({ onDragEnd, className, children, ids }: DndSor
 
     return (
         <DndContext
+            //keeps dnd-kit's hidden screen reader nodes out of the list's parent, so Tailwind 4 space-y-* ends at the list
+            accessibility={{ container: document.body }}
             sensors={sensors}
             collisionDetection={closestCenter}
             onDragStart={() => enableAnimations(false)}

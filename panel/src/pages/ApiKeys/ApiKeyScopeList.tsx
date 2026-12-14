@@ -45,7 +45,7 @@ export default function ApiKeyScopeList({ scopes, selected, onChange, isLocked }
                 return (
                     <label
                         key={scope.id}
-                        className="flex items-start gap-2 p-3 text-sm cursor-pointer hover:bg-muted/40 has-[:disabled]:cursor-default"
+                        className="flex items-start gap-2 p-3 text-sm cursor-pointer hover:bg-muted/40 has-disabled:cursor-default"
                         title={locked ? `${scope.id} (you don't hold the permission behind this scope)` : scope.id}
                     >
                         <Checkbox

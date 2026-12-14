@@ -15,7 +15,7 @@ type ProcessTreeItemProps = {
 
 function ProcessTreeItem({ process, level }: ProcessTreeItemProps) {
     return (
-        <div className={cn(level > 0 ? "ml-6 -mt-[1px] mb-0" : "mb-2")}>
+        <div className={cn(level > 0 ? "ml-6 -mt-px mb-0" : "mb-2")}>
             <div className={cn(
                 "border rounded-lg p-3 text-sm",
                 level > 0 ? "bg-muted" : "bg-secondary/50"

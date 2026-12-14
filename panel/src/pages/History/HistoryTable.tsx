@@ -78,7 +78,7 @@ function HistoryRow({ action, modalOpener }: HistoryRowProps) {
     return (
         <TableRow onClick={openModal} className='cursor-pointer'>
             <TableCell className={cn(
-                'w-[12rem] border-r p-0',
+                'w-48 border-r p-0',
                 action.isRevoked && 'opacity-40'
             )}>
                 <div className='flex justify-start gap-2'>
@@ -86,7 +86,7 @@ function HistoryRow({ action, modalOpener }: HistoryRowProps) {
                     <div className='p-2 font-mono'>
                         {rowId}
                     </div>
-                    <div className='flex-grow flex justify-end items-center gap-1.5 my-auto pr-2 text-muted-foreground'>
+                    <div className='grow flex justify-end items-center gap-1.5 my-auto pr-2 text-muted-foreground'>
                         {action.historical && <span className='text-xs'>Historical</span>}
                         {noteIcon}
                         {statusIcon}
@@ -111,7 +111,7 @@ function HistoryRow({ action, modalOpener }: HistoryRowProps) {
                     {action.author}
                 </span>
             </TableCell>
-            <TableCell className='min-w-[10rem] px-4 py-2'>
+            <TableCell className='min-w-40 px-4 py-2'>
                 <span className='text-ellipsis overflow-hidden line-clamp-1 break-all'>
                     {convertRowDateTime(action.timestamp)}
                 </span>
@@ -188,7 +188,7 @@ function SortableTableHeader({ label, sortKey, sortingState, setSorting, classNa
         <th
             onClick={onClick}
             className={cn(
-                'py-2 px-4 text-left font-light tracking-wider cursor-pointer hover:bg-zinc-300 hover:dark:bg-zinc-600',
+                'py-2 px-4 text-left font-light tracking-wider cursor-pointer hover:bg-zinc-300 dark:hover:bg-zinc-600',
                 isSorted && 'font-medium dark:bg-zinc-700',
                 className,
             )}

@@ -243,7 +243,7 @@ function QuickSearchBody({ close }: { close: () => void }) {
                 icon: <PiCar />,
                 label: vehicle.plate,
                 detail,
-                aside: vehicle.detail && <span className="max-w-[12rem] truncate font-mono text-xs text-muted-foreground">{vehicle.detail}</span>,
+                aside: vehicle.detail && <span className="max-w-48 truncate font-mono text-xs text-muted-foreground">{vehicle.detail}</span>,
                 preview: owner
                     ? { kind: 'player', license: owner.license }
                     : { kind: 'other', icon: <PiCar />, title: vehicle.plate, detail },
@@ -278,13 +278,13 @@ function QuickSearchBody({ close }: { close: () => void }) {
     const hasNoResults = !!trimmed && !!searchData && !items.length && !isSearching;
 
     return (<>
-        <div className="flex h-14 shrink-0 items-center gap-3 border-b border-foreground/10 bg-foreground/[0.03] px-4">
+        <div className="flex h-14 shrink-0 items-center gap-3 border-b border-foreground/10 bg-foreground/3 px-4">
             {isSearching
                 ? <PiSpinnerGap className="size-5 shrink-0 animate-spin text-muted-foreground" />
                 : <PiMagnifyingGlass className="size-5 shrink-0 text-muted-foreground" />}
             <input
                 autoFocus
-                className="h-full w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
+                className="h-full w-full bg-transparent text-base outline-hidden placeholder:text-muted-foreground"
                 placeholder="Player, Identifier, Citizen ID, Plate, VIN, Action ID or Page"
                 maxLength={128}
                 value={query}
@@ -296,7 +296,7 @@ function QuickSearchBody({ close }: { close: () => void }) {
             />
             <Kbd>{shortcutLabel}</Kbd>
         </div>
-        <div className="flex min-h-[24rem] grow overflow-hidden">
+        <div className="flex min-h-96 grow overflow-hidden">
             <div className="min-w-0 grow overflow-y-auto p-1.5" style={{ scrollbarWidth: 'thin' }}>
                 {items.map((item, i) => (
                     <div key={item.key}>
@@ -319,7 +319,7 @@ function QuickSearchBody({ close }: { close: () => void }) {
                         <button
                             type="button"
                             className={cn(
-                                'flex h-10 w-full items-center gap-2.5 rounded-md px-2.5 text-left outline-none',
+                                'flex h-10 w-full items-center gap-2.5 rounded-md px-2.5 text-left outline-hidden',
                                 i === selectedIndex && 'bg-secondary shadow-[inset_0_0_0_1px_hsl(var(--border))]',
                             )}
                             onMouseMove={() => setActiveIndex(i)}
@@ -346,7 +346,7 @@ function QuickSearchBody({ close }: { close: () => void }) {
                     <div className="px-2.5 py-8 text-center text-sm text-muted-foreground">No results.</div>
                 )}
             </div>
-            <aside className="hidden w-[21rem] shrink-0 overflow-y-auto border-l bg-background/50 md:block">
+            <aside className="hidden w-84 shrink-0 overflow-y-auto border-l bg-background/50 md:block">
                 <QuickSearchPreview
                     target={selected?.preview ?? null}
                     onOpen={() => selected && selectItem(selected)}

@@ -205,8 +205,8 @@ export default forwardRef(function BanForm({ banTemplates, disabled, onNavigateA
                             <button
                                 className={cn(
                                     'size-10 inline-flex justify-center items-center rounded-md shrink-0',
-                                    'ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                                    'border bg-black/20 shadow-sm',
+                                    'ring-offset-background transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                                    'border bg-black/20 shadow-xs',
                                     'hover:bg-primary hover:text-primary-foreground hover:border-primary',
                                     'disabled:opacity-50 disabled:cursor-not-allowed',
                                 )}
@@ -214,7 +214,7 @@ export default forwardRef(function BanForm({ banTemplates, disabled, onNavigateA
                                 <ClipboardPasteIcon className="size-5" />
                             </button>
                         </DropDownSelectTrigger>
-                        <DropDownSelectContent className="tracking-wide w-[calc(100vw-1rem)] sm:max-w-screen-sm" align="end">
+                        <DropDownSelectContent className="tracking-wide w-[calc(100vw-1rem)] sm:max-w-(--breakpoint-sm)" align="end">
                             {banTemplatesContentNode}
                         </DropDownSelectContent>
                     </DropDownSelect>

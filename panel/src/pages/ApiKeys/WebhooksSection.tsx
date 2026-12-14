@@ -75,7 +75,7 @@ function WebhookRow({ webhook, canManage, onToggle, onTest, onDelete, busy }: {
         <TableRow className={cn(!webhook.enabled && 'opacity-60')}>
             <TableCell>
                 <div className="font-semibold">{webhook.name}</div>
-                <div className="font-mono text-xs text-muted-foreground break-all max-w-[22rem]" title={webhook.url}>{webhook.url}</div>
+                <div className="font-mono text-xs text-muted-foreground break-all max-w-88" title={webhook.url}>{webhook.url}</div>
             </TableCell>
             <TableCell>
                 <Switch

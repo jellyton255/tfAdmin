@@ -47,7 +47,7 @@ type EntryMessageProps = {
 function EntryMessage({ msg, onActionClick }: EntryMessageProps) {
     const parts = msg.split(actionIdRegex);
     return (
-        <span className="whitespace-pre-wrap break-words">
+        <span className="whitespace-pre-wrap wrap-break-word">
             {parts.map((part, i) => i % 2 ? (
                 <button
                     key={i}
@@ -164,7 +164,7 @@ export default function AuditLogPage() {
                             <input
                                 id="auditlog-from"
                                 type="datetime-local"
-                                className="h-full min-w-0 grow bg-transparent pr-2 text-sm focus-visible:outline-none"
+                                className="h-full min-w-0 grow bg-transparent pr-2 text-sm focus-visible:outline-hidden"
                                 value={fields.from}
                                 onChange={(e) => setFields((prev) => ({ ...prev, from: e.target.value }))}
                             />
@@ -174,7 +174,7 @@ export default function AuditLogPage() {
                             <input
                                 id="auditlog-to"
                                 type="datetime-local"
-                                className="h-full min-w-0 grow bg-transparent pr-2 text-sm focus-visible:outline-none"
+                                className="h-full min-w-0 grow bg-transparent pr-2 text-sm focus-visible:outline-hidden"
                                 value={fields.to}
                                 onChange={(e) => setFields((prev) => ({ ...prev, to: e.target.value }))}
                             />

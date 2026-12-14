@@ -37,7 +37,7 @@ export default function DiagnosticsPage() {
         )
     }
     return (
-        <div className="w-full space-y-4 pb-4 [&>header]:mb-0">
+        <div className="flex flex-col w-full gap-4 pb-4 [&>header]:mb-0">
             <PageHeader title="Diagnostics" icon={<StethoscopeIcon />} />
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 px-2 md:px-0">
                 <div className="space-y-4">

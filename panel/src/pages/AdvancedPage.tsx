@@ -37,7 +37,7 @@ function HelpPopover({ onCommandClick }: { onCommandClick: (c: string) => void }
                     <HelpCircleIcon className="w-5" />
                 </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-[100vw] xs:w-[500px] p-0" align="end">
+            <PopoverContent className="w-screen xs:w-[500px] p-0" align="end">
                 <div className="p-4 border-b">
                     <h3 className="font-semibold">Available Commands</h3>
                     <p className="text-sm text-muted-foreground">Click a command to autofill it</p>
@@ -200,7 +200,7 @@ export default function AdvancedPage() {
                 {/* Warning Card - appears first when wrapped */}
                 <Alert
                     variant="default"
-                    className="max-2xl:w-full mx-auto 2xl:w-auto 2xl:flex-shrink-0  2xl:max-w-sm relative bg-warning-hint border-warning dark:opacity-75"
+                    className="max-2xl:w-full mx-auto 2xl:w-auto 2xl:shrink-0  2xl:max-w-sm relative bg-warning-hint border-warning dark:opacity-75"
                 >
                     <AlertCircleIcon className="h-4 w-4" />
                     <AlertTitle>Caution</AlertTitle>

@@ -75,7 +75,7 @@ export default function ActionModifyTab({ action, refreshModalData }: ActionModi
                     <Label htmlFor="revokeReason">Revoke Reason (Staff Only)</Label>
                     <Textarea
                         id="revokeReason"
-                        className="w-full min-h-[3.25rem] resize-y"
+                        className="w-full min-h-13 resize-y"
                         rows={2}
                         maxLength={2048}
                         disabled={isRevoking}

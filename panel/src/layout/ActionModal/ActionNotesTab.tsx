@@ -52,7 +52,7 @@ function NoteItem({ note, serverTime, canEdit, canDelete, isBusy, onSaveEdit, on
         return <li className="flex flex-col gap-2 px-2 py-1.5 border-l-4 border-primary rounded-r-sm bg-muted/30">
             <Textarea
                 autoFocus
-                className="w-full min-h-[3.25rem] resize-y"
+                className="w-full min-h-13 resize-y"
                 rows={2}
                 maxLength={4096}
                 value={editDraft}
@@ -192,7 +192,7 @@ export default function ActionNotesTab({ action, serverTime, refreshModalData }:
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                 <Textarea
                     id="actionNoteDraft"
-                    className="w-full min-h-[3.25rem] resize-y"
+                    className="w-full min-h-13 resize-y"
                     rows={2}
                     maxLength={4096}
                     disabled={isBusy}

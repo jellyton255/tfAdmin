@@ -104,7 +104,7 @@ export default function PlayerOverview({ playerRef, data, onViewChange }: Player
         <div className="flex flex-col gap-3">
             {player.watch && (
                 <Panel className="flex gap-3 border-warning/40 bg-warning/5 px-4 py-3">
-                    <PiEye className="mt-0.5 size-[1.125rem] shrink-0 text-warning-inline" />
+                    <PiEye className="mt-0.5 size-4.5 shrink-0 text-warning-inline" />
                     <div className="min-w-0">
                         <StaffNoteText text={player.watch.reason} />
                         <small className="block text-xs text-muted-foreground">

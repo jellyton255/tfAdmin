@@ -24,8 +24,8 @@ export function PlayerlistSidebar({ isSheet }: PlayerSidebarProps) {
             </div>
             <div
                 className={cn(
-                    'flex flex-col gap-2 flex-grow overflow-hidden',
-                    !isSheet && 'min-h-[480px] rounded-xl border bg-card text-card-foreground shadow-sm',
+                    'flex flex-col gap-2 grow overflow-hidden',
+                    !isSheet && 'min-h-[480px] rounded-xl border bg-card text-card-foreground shadow-xs',
                 )}
             >
                 <Playerlist />

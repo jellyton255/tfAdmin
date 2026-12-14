@@ -86,7 +86,7 @@ export default function MainShell() {
     return <>
         <TooltipProvider delayDuration={300} disableHoverableContent={true}>
             <Header />
-            <div className="md:px-3 min-h-full pt-[var(--page-pt)] pb-[var(--page-pb)] w-full max-w-[1920px] mx-auto flex flex-row gap-4">
+            <div className="md:px-3 min-h-full pt-(--page-pt) pb-(--page-pb) w-full max-w-[1920px] mx-auto flex flex-row gap-4">
                 <ServerSidebar />
                 <main className="flex flex-1 min-h-contentvh min-w-[360px]">
                     <MainRouter />
@@ -110,7 +110,7 @@ export default function MainShell() {
 
             {/* 1080p monitor screen height indicator */}
             {/* <div className="fixed inset-0 select-none pointer-events-none z-50">
-                <div className="mx-auto h-[932px] w-[1920px] border-b-[1px] border-red-500/50" />
+                <div className="mx-auto h-[932px] w-[1920px] border-b border-red-500/50" />
             </div> */}
         </TooltipProvider>
     </>;

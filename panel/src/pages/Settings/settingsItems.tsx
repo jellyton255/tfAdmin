@@ -9,7 +9,7 @@ function LabelRequired() {
 }
 function LabelOptional() {
     return (
-        <span className="tracking-widest text-2xs text-info-inline opacity-0 group-hover/cfgCardItem:opacity-85 group-hover/cfgCardItem:dark:opacity-35">OPTIONAL</span>
+        <span className="tracking-widest text-2xs text-info-inline opacity-0 group-hover/cfgCardItem:opacity-85 dark:group-hover/cfgCardItem:opacity-35">OPTIONAL</span>
     )
 }
 function LabelNew() {

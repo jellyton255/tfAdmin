@@ -17,7 +17,7 @@ export default function BreakpointDebugger() {
         };
     }, []);
 
-    return <div className="fixed top-navbarvh w-screen flex flex-row justify-center pointer-events-none select-none z-[9999]">
+    return <div className="fixed top-navbarvh w-screen flex flex-row justify-center pointer-events-none select-none z-9999">
         <div className={cn(
             "p-2 flex flex-wrap flex-row gap-1 uppercase justify-center items-center w-fit",
             isOverflowing ? 'bg-destructive-hint' : 'bg-zinc-900/75',

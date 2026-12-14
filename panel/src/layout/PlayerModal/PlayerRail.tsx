@@ -24,7 +24,7 @@ function RailButton({ active, onClick, children, className }: {
             aria-current={active ? 'page' : undefined}
             onClick={onClick}
             className={cn(
-                'flex shrink-0 items-center gap-2.5 rounded-md px-2.5 text-left text-sm transition-colors outline-none',
+                'flex shrink-0 items-center gap-2.5 rounded-md px-2.5 text-left text-sm transition-colors outline-hidden',
                 'hover:bg-muted/60 focus-visible:bg-muted/60',
                 active ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground',
                 className,
@@ -88,7 +88,7 @@ export default function PlayerRail({ playerRef, player, view, onViewChange }: Pl
                     onClick={() => onViewChange({ section })}
                     className="h-9"
                 >
-                    <Icon className="size-[1.125rem] shrink-0" />
+                    <Icon className="size-4.5 shrink-0" />
                     <span className="grow whitespace-nowrap">{label}</span>
                     {count !== undefined && <span className="text-xs tabular-nums text-muted-foreground">{count}</span>}
                 </RailButton>

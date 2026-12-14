@@ -22,7 +22,7 @@ export default function AuthShell() {
     const customLogoUrl = useThemedImage(window.txConsts.providerLogo);
     return (
         <div className="min-h-screen flex items-center justify-center pattern-dots">
-            <div className="w-full min-w-[20rem] xs:max-w-[25rem] my-4 xs:mx-4">
+            <div className="w-full min-w-[20rem] xs:max-w-100 my-4 xs:mx-4">
                 {customLogoUrl ? (
                     <img
                         className='max-w-36 xs:max-w-56 max-h-16 xs:max-h-24 m-auto'

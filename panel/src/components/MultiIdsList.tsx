@@ -449,7 +449,7 @@ export default function MultiIdsList({ idsOnline, idsOffline, type, src, onRemov
                     <div className="px-2 py-1 flex flex-wrap justify-center xs:justify-between items-center gap-2 bg-destructive text-destructive-foreground font-sans text-xs leading-6 tracking-wider select-none">
                         <span
                             className={cn(
-                                'block font-semibold my-[1px]'
+                                'block font-semibold my-px'
                             )}
                         >
                             {markedForRemoval.length
@@ -473,7 +473,7 @@ export default function MultiIdsList({ idsOnline, idsOffline, type, src, onRemov
             </p>
             {isInCompareMode && !compareMatches.length && (
                 <>
-                    <div className="absolute inset-0 dark:bg-black/25 rounded-[inherit] backdrop-blur-sm flex items-center justify-center p-4">
+                    <div className="absolute inset-0 dark:bg-black/25 rounded-[inherit] backdrop-blur-xs flex items-center justify-center p-4">
                         <span className="text-xl tracking-wider text-warning-inline">No matching {typeStr} found.</span>
                     </div>
                 </>

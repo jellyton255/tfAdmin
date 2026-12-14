@@ -11,7 +11,7 @@ export default function ConnectionOverlay() {
     if (connectionState === 'online') return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 backdrop-blur-xs">
             <div className="flex items-center gap-3 rounded-lg border bg-card px-5 py-4 shadow-xl">
                 <Loader2Icon className="size-5 animate-spin text-muted-foreground" />
                 <span className="text-lg font-medium">

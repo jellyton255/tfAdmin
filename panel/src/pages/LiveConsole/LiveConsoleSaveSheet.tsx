@@ -32,7 +32,7 @@ function SheetBackdrop({ isOpen, closeSheet }: Omit<SheetProps, 'toTermInput'>) 
 function SheetCloseButton({ closeSheet }: Pick<SheetProps, 'closeSheet'>) {
     return (
         <button
-            className="absolute right-4 top-4 rounded-sm opacity-70 ring-0 transition-opacity hover:opacity-100 focus:outline-none cursor-pointer"
+            className="absolute right-4 top-4 rounded-sm opacity-70 ring-0 transition-opacity hover:opacity-100 focus:outline-hidden cursor-pointer"
             onClick={closeSheet}
             title="Close"
         >
@@ -103,7 +103,7 @@ function SheetContent({ toTermInput }: Pick<SheetProps, 'toTermInput'>) {
     }
     return (
         <div className="flex flex-row gap-4 max-h-full">
-            <div className="flex flex-col flex-grow gap-2 w-1/2">
+            <div className="flex flex-col grow gap-2 w-1/2">
                 <h2 className="text-xl font-bold">History</h2>
                 <ScrollArea className="max-h-full w-full pr-3 text-sm text-muted-foreground" style={{ wordBreak: 'break-word' }}>
                     <button
@@ -133,7 +133,7 @@ function SheetContent({ toTermInput }: Pick<SheetProps, 'toTermInput'>) {
                     )}
                 </ScrollArea>
             </div>
-            <div className="flex flex-col flex-grow gap-2 w-1/2">
+            <div className="flex flex-col grow gap-2 w-1/2">
                 <h2 className="text-xl font-bold">Saved</h2>
                 <ScrollArea className="max-h-full w-full pr-3 text-sm text-muted-foreground" style={{ wordBreak: 'break-word' }}>
                     <button

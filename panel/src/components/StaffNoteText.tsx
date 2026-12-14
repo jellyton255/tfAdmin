@@ -9,7 +9,7 @@ const urlRegex = /(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]'])/g;
 export default function StaffNoteText({ text }: { text: string }) {
     const parts = text.split(urlRegex);
     return (
-        <p className="text-sm whitespace-pre-wrap break-words">
+        <p className="text-sm whitespace-pre-wrap wrap-break-word">
             {parts.map((part, index) => index % 2 === 1
                 ? <TxAnchor key={index} href={part} className="break-all">{part}</TxAnchor>
                 : part

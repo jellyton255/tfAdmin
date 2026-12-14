@@ -51,7 +51,7 @@ export default function PageCalloutRow({ callouts }: PageCalloutRowProps) {
 
     return (
         <div className="grid px-2 md:px-0 gap-2 xs:gap-4 grid-cols-2 lg:grid-cols-4 mb-4 md:mb-6">
-            <div className="py-2 px-4 rounded-lg border shadow-sm">
+            <div className="py-2 px-4 rounded-lg border shadow-xs">
                 <div className="flex flex-row items-center justify-between space-y-0 pb-2 text-muted-foreground">
                     <h3 className="tracking-tight text-sm font-medium line-clamp-1">{callouts[0].label}</h3>
                     <div className='hidden xs:block'>{callouts[0].icon}</div>
@@ -64,7 +64,7 @@ export default function PageCalloutRow({ callouts }: PageCalloutRowProps) {
                     </div>
                 )}
             </div>
-            <div className="py-2 px-4 rounded-lg border shadow-sm">
+            <div className="py-2 px-4 rounded-lg border shadow-xs">
                 <div className="flex flex-row items-center justify-between space-y-0 pb-2 text-muted-foreground">
                     <h3 className="tracking-tight text-sm font-medium line-clamp-1">{callouts[1].label}</h3>
                     <div className='hidden xs:block'>{callouts[1].icon}</div>
@@ -77,7 +77,7 @@ export default function PageCalloutRow({ callouts }: PageCalloutRowProps) {
                     </div>
                 )}
             </div>
-            <div className="py-2 px-4 rounded-lg border shadow-sm">
+            <div className="py-2 px-4 rounded-lg border shadow-xs">
                 <div className="flex flex-row items-center justify-between space-y-0 pb-2 text-muted-foreground">
                     <h3 className="tracking-tight text-sm font-medium line-clamp-1">{callouts[2].label}</h3>
                     <div className='hidden xs:block'>{callouts[2].icon}</div>
@@ -90,7 +90,7 @@ export default function PageCalloutRow({ callouts }: PageCalloutRowProps) {
                     </div>
                 )}
             </div>
-            <div className="py-2 px-4 rounded-lg border shadow-sm">
+            <div className="py-2 px-4 rounded-lg border shadow-xs">
                 <div className="flex flex-row items-center justify-between space-y-0 pb-2 text-muted-foreground">
                     <h3 className="tracking-tight text-sm font-medium line-clamp-1">{callouts[3].label}</h3>
                     <div className='hidden xs:block'>{callouts[3].icon}</div>

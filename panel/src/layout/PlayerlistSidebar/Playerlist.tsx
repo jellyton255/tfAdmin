@@ -24,7 +24,7 @@ import { useOpenPlayerModal } from "@/hooks/playerModal";
 //NOTE: Move the styles (except color) to global.css since this component is rendered often
 function TagColor({ color }: { color: string }) {
     return <div
-        className="outline-none focus:outline-none"
+        className="outline-hidden focus:outline-hidden"
         style={{
             display: 'inline-block',
             backgroundColor: color,
@@ -56,7 +56,7 @@ function PlayerlistFilter({ filterString, setFilterString }: PlayerlistFilterPro
                 />
                 {filterString ? (
                     <button
-                        className="absolute right-2 inset-y-0 text-zinc-500 dark:text-zinc-400 ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-lg"
+                        className="absolute right-2 inset-y-0 text-zinc-500 dark:text-zinc-400 ring-offset-background transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-lg"
                         onClick={() => setFilterString('')}
                     >
                         <XIcon />
@@ -68,8 +68,8 @@ function PlayerlistFilter({ filterString, setFilterString }: PlayerlistFilterPro
                     <button
                         className={cn(
                             'h-8 w-8 inline-flex justify-center items-center rounded-md shrink-0',
-                            'ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                            'border bg-muted shadow-sm',
+                            'ring-offset-background transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                            'border bg-muted shadow-xs',
                             'hover:bg-primary hover:text-primary-foreground hover:border-primary',
                         )}
                     >
@@ -80,7 +80,7 @@ function PlayerlistFilter({ filterString, setFilterString }: PlayerlistFilterPro
                     <DropdownMenuLabel>Filter by Tag</DropdownMenuLabel>
                     <DropdownMenuCheckboxItem
                         checked={true}
-                        className="cursor-pointer hover:!bg-secondary hover:!text-current focus:!bg-secondary focus:!text-current"
+                        className="cursor-pointer hover:bg-secondary! hover:text-current! focus:bg-secondary! focus:text-current!"
                     >
                         <div className="flex justify-around min-w-full">
                             <span className="grow pr-4">Admin</span>
@@ -89,7 +89,7 @@ function PlayerlistFilter({ filterString, setFilterString }: PlayerlistFilterPro
                     </DropdownMenuCheckboxItem>
                     <DropdownMenuCheckboxItem
                         checked={true}
-                        className="cursor-pointer hover:!bg-secondary hover:!text-current focus:!bg-secondary focus:!text-current"
+                        className="cursor-pointer hover:bg-secondary! hover:text-current! focus:bg-secondary! focus:text-current!"
                     >
                         <div className="flex justify-around min-w-full">
                             <span className="grow pr-4">Newcomer</span>
@@ -98,7 +98,7 @@ function PlayerlistFilter({ filterString, setFilterString }: PlayerlistFilterPro
                     </DropdownMenuCheckboxItem>
                     <DropdownMenuCheckboxItem
                         checked={false}
-                        className="cursor-pointer hover:!bg-secondary hover:!text-current focus:!bg-secondary focus:!text-current"
+                        className="cursor-pointer hover:bg-secondary! hover:text-current! focus:bg-secondary! focus:text-current!"
                     >
                         <div className="flex justify-around min-w-full">
                             <span className="grow pr-4">Watch List</span>
@@ -107,7 +107,7 @@ function PlayerlistFilter({ filterString, setFilterString }: PlayerlistFilterPro
                     </DropdownMenuCheckboxItem>
                     <DropdownMenuItem
                         onClick={undefined}
-                        className="cursor-pointer hover:!bg-secondary hover:!text-current focus:!bg-secondary focus:!text-current"
+                        className="cursor-pointer hover:bg-secondary! hover:text-current! focus:bg-secondary! focus:text-current!"
                     >
                         <FilterXIcon className="mr-2 h-4 w-4" />
                         Clear Filter
@@ -119,11 +119,11 @@ function PlayerlistFilter({ filterString, setFilterString }: PlayerlistFilterPro
                     <DropdownMenuRadioGroup value="id">
                         <DropdownMenuRadioItem
                             value="id"
-                            className="cursor-pointer hover:!bg-secondary hover:!text-current focus:!bg-secondary focus:!text-current"
+                            className="cursor-pointer hover:bg-secondary! hover:text-current! focus:bg-secondary! focus:text-current!"
                         >Join Order</DropdownMenuRadioItem>
                         <DropdownMenuRadioItem
                             value="tag"
-                            className="cursor-pointer hover:!bg-secondary hover:!text-current focus:!bg-secondary focus:!text-current"
+                            className="cursor-pointer hover:bg-secondary! hover:text-current! focus:bg-secondary! focus:text-current!"
                         >Tag Priority</DropdownMenuRadioItem>
                     </DropdownMenuRadioGroup>
                 </DropdownMenuContent>

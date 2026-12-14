@@ -77,7 +77,7 @@ export function CharacterViewTabs({ view, onViewChange, can }: {
                     aria-pressed={view === entry.view}
                     onClick={() => onViewChange(entry.view)}
                     className={cn(
-                        '-mb-px shrink-0 whitespace-nowrap border-b-2 py-2.5 text-sm outline-none transition-colors',
+                        '-mb-px shrink-0 whitespace-nowrap border-b-2 py-2.5 text-sm outline-hidden transition-colors',
                         view === entry.view
                             ? 'border-foreground font-medium text-foreground'
                             : 'border-transparent text-muted-foreground hover:text-foreground focus-visible:text-foreground'

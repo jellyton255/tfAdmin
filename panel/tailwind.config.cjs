@@ -1,6 +1,4 @@
 /* eslint-disable */
-const { fontFamily } = require("tailwindcss/defaultTheme");
-const colors = require('tailwindcss/colors');
 
 
 /** @type {import('tailwindcss').Config} */
@@ -22,10 +20,10 @@ module.exports = {
         toast: {
           css: [
             {
-              '--tw-prose-body': colors.zinc[800],
-              '--tw-prose-invert-body': colors.zinc[200],
-              '--tw-prose-bullets': colors.zinc[600],
-              '--tw-prose-invert-bullets': colors.zinc[400],
+              '--tw-prose-body': '#27272a',
+              '--tw-prose-invert-body': '#e4e4e7',
+              '--tw-prose-bullets': '#52525b',
+              '--tw-prose-invert-bullets': '#a1a1aa',
               a: {
                 letterSpacing: '0.025em',
                 fontWeight: '700',
@@ -60,13 +58,14 @@ module.exports = {
         sidebar: "16rem", //256px
       },
       screens: {
-        xs: "480px",
-        "2xl": "1400px",
-        "3xl": "1600px",
+        //rem, not px: Tailwind 4 cannot order px breakpoints against its rem defaults
+        xs: "30rem", //480px
+        "2xl": "87.5rem", //1400px
+        "3xl": "100rem", //1600px
       },
       fontFamily: {
-        sans: ["var(--font-sans)", ...fontFamily.sans],
-        mono: ["var(--font-mono)", ...fontFamily.mono],
+        sans: ["var(--tx-font-sans)", "ui-sans-serif", "system-ui", "sans-serif", '"Apple Color Emoji"', '"Segoe UI Emoji"', '"Segoe UI Symbol"', '"Noto Color Emoji"'],
+        mono: ["var(--tx-font-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", '"Liberation Mono"', '"Courier New"', "monospace"],
       },
       colors: {
         discord: {

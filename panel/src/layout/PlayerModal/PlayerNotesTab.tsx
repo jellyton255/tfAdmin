@@ -122,7 +122,7 @@ export default function PlayerNotesTab({ playerRef, player, serverTime, refreshM
                 <div className="flex flex-col gap-2 p-4 sm:flex-row sm:items-end">
                     <Textarea
                         id="playerNotes"
-                        className="min-h-[3.25rem] w-full resize-y"
+                        className="min-h-13 w-full resize-y"
                         rows={2}
                         maxLength={4096}
                         disabled={!player.isRegistered || isSaving}

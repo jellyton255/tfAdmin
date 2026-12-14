@@ -37,7 +37,7 @@ export default function CardContentOverlay({ loading, error, message, className 
         return null;
     }
     return (
-        <div className={cn("absolute inset-0 z-10 min-h-20 px-4 py-6 rounded-[inherit] dark:bg-black/25 backdrop-blur-sm flex flex-col items-center justify-center gap-2 text-center", className)}>
+        <div className={cn("absolute inset-0 z-10 min-h-20 px-4 py-6 rounded-[inherit] dark:bg-black/25 backdrop-blur-xs flex flex-col items-center justify-center gap-2 text-center", className)}>
             {innerNode}
         </div>
     )

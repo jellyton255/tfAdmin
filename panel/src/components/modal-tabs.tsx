@@ -29,7 +29,7 @@ export function ModalTabsList({ children, className, ...props }: StyledDivProps 
 export function ModalTabWrapper({ children, className, ...props }: StyledDivProps & ScrollAreaProps) {
     //FIXME: the number below is based off mobile screen sizes, and should be h-full while the modal content controls the actual height
     return (
-        <ScrollArea className={cn('min-h-[16rem] w-full md:max-h-[50vh] px-2 md:px-4 max-md:pt-3', className)} {...props}>
+        <ScrollArea className={cn('min-h-64 w-full md:max-h-[50vh] px-2 md:px-4 max-md:pt-3', className)} {...props}>
             {children}
         </ScrollArea>
     );
@@ -46,7 +46,7 @@ export function ModalTabInner({ children, className, ...props }: StyledDivProps)
 
 export function ModalTabMessage({ children, className, ...props }: StyledDivProps) {
     return (
-        <div className={cn('min-h-[16rem] p-2 md:p-4 flex items-center justify-center text-xl text-muted-foreground', className)} {...props}>
+        <div className={cn('min-h-64 p-2 md:p-4 flex items-center justify-center text-xl text-muted-foreground', className)} {...props}>
             {children}
         </div>
     )

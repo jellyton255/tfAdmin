@@ -333,9 +333,9 @@ export default function LiveConsolePage() {
     //  Ref: https://github.com/xtermjs/xterm.js/issues/5164
     //  This is a bad solution, we should first check if loaded, and _then_ render the terminal, with timeout if needed
     useEffect(() => {
-        if (getNumFontVariantsLoaded('--font-mono', 'INITIAL EFFECT')) return; //we don't need to await anything
+        if (getNumFontVariantsLoaded('--tx-font-mono', 'INITIAL EFFECT')) return; //we don't need to await anything
         const handleFontLoadingDone = () => {
-            getNumFontVariantsLoaded('--font-mono', 'ON FONT LOADING DONE');
+            getNumFontVariantsLoaded('--tx-font-mono', 'ON FONT LOADING DONE');
             refreshPage();
         };
         document.fonts.addEventListener('loadingdone', handleFontLoadingDone);

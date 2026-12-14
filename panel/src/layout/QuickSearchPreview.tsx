@@ -40,7 +40,7 @@ function PreviewKey({ icon: Icon, label, hint, disabled, onClick, className }: {
             type="button"
             disabled={disabled}
             onClick={onClick}
-            className={cn("flex h-8 items-center gap-2 rounded-md border bg-card px-2.5 text-left text-xs font-semibold outline-none transition-colors hover:bg-muted focus-visible:bg-muted disabled:pointer-events-none disabled:opacity-40", className)}
+            className={cn("flex h-8 items-center gap-2 rounded-md border bg-card px-2.5 text-left text-xs font-semibold outline-hidden transition-colors hover:bg-muted focus-visible:bg-muted disabled:pointer-events-none disabled:opacity-40", className)}
         >
             <Icon className="size-4 shrink-0 text-muted-foreground" />
             <span className="grow truncate">{label}</span>

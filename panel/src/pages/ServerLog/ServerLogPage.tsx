@@ -97,7 +97,7 @@ function LogLine({ event, onPlayerClick }: LogLineProps) {
     const playerId = event.src.id;
     const netid = playerId ? playerId.split('#')[1] : null;
     return (
-        <div className="px-3 py-0.5 hover:bg-muted/40 break-words">
+        <div className="px-3 py-0.5 hover:bg-muted/40 wrap-break-word">
             <span className="text-muted-foreground tabular-nums">
                 [{tsToLocaleTimeString(event.ts, '2-digit', '2-digit', '2-digit')}]
             </span>{' '}
@@ -359,7 +359,7 @@ export default function ServerLogPage() {
                             <input
                                 id="serverlog-search-from"
                                 type="datetime-local"
-                                className="h-full min-w-0 grow bg-transparent pr-2 text-sm focus-visible:outline-none"
+                                className="h-full min-w-0 grow bg-transparent pr-2 text-sm focus-visible:outline-hidden"
                                 value={searchDraft.from}
                                 onChange={(e) => setSearchDraft((prev) => ({ ...prev, from: e.target.value }))}
                             />
@@ -369,7 +369,7 @@ export default function ServerLogPage() {
                             <input
                                 id="serverlog-search-to"
                                 type="datetime-local"
-                                className="h-full min-w-0 grow bg-transparent pr-2 text-sm focus-visible:outline-none"
+                                className="h-full min-w-0 grow bg-transparent pr-2 text-sm focus-visible:outline-hidden"
                                 value={searchDraft.to}
                                 onChange={(e) => setSearchDraft((prev) => ({ ...prev, to: e.target.value }))}
                             />

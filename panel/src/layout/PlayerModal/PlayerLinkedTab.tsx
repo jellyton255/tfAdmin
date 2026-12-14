@@ -10,7 +10,7 @@ import { shortenId } from "@shared/utils";
 import type { PlayerLinkedAccount, PlayerLinkedAccountsResp } from "@shared/playerApiTypes";
 
 
-const pillClass = 'h-max rounded-sm text-2xs font-semibold px-1 py-[0.0625rem] tracking-wider whitespace-nowrap';
+const pillClass = 'h-max rounded-sm text-2xs font-semibold px-1 py-0.25 tracking-wider whitespace-nowrap';
 
 function LinkedAccountItem({ account, onOpen }: { account: PlayerLinkedAccount; onOpen: () => void }) {
     const playTime = account.playTime ? msToDuration(account.playTime * 60_000, { units: ['d', 'h', 'm'], largest: 2 }) : '--';

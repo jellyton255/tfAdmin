@@ -23,7 +23,7 @@ type ItemWithStateProps = {
 
 function ItemWithState({ value, setValue, disabled }: ItemWithStateProps) {
     return (
-        <div className="py-3 px-2 min-h-[4.5rem] flex items-center border rounded-lg font-mono gap-2">
+        <div className="py-3 px-2 min-h-18 flex items-center border rounded-lg font-mono gap-2">
             <Button onClick={() => value !== undefined && setValue(value - 1)} disabled={disabled}>
                 \/
             </Button>

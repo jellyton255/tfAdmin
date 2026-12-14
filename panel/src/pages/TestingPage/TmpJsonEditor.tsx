@@ -210,7 +210,7 @@ export default function TmpJsonEditor() {
                     parentName="Settings"
                     parentLink="/settings"
                 />
-            <div className="grow px-0 xs:px-3 md:px-0 w-full max-w-screen-lg mx-auto max-h-minx h-32">
+            <div className="grow px-0 xs:px-3 md:px-0 w-full max-w-(--breakpoint-lg) mx-auto max-h-minx h-32">
                 <DiscordJsonEditor
                     defaultConfig={beautifyJson('{}')}
                     initialConfig={beautifyJson('{}')} //just for testing

@@ -31,7 +31,7 @@ const ChartLabels = memo(({ categories }: { categories: string[] }) => {
                 <span className="tracking-wider">
                     {playerDropCategories[catName].label}:
                 </span>
-                <div className="flex-grow text-right font-semibold min-w-[3ch] text-muted-foreground">
+                <div className="grow text-right font-semibold min-w-[3ch] text-muted-foreground">
                     <span data-category={catName} />
                 </div>
             </div>

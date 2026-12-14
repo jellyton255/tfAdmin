@@ -131,7 +131,7 @@ export default function DrilldownChangesSubcard({ changes }: DrilldownChangesSub
                         )}
                     >
                         <div className="flex flex-wrap-reverse justify-between">
-                            <h3 className="flex-grow inline text-lg font-semibold">
+                            <h3 className="grow inline text-lg font-semibold">
                                 {change.type in eventTitles ? eventTitles[change.type] : change.type}
                             </h3>
                             <div className="md:hidden mx-auto">

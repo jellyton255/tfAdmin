@@ -161,7 +161,7 @@ export function HistorySearchBox({ doSearch, initialState, adminStats }: History
         return adminStats.find((admin) => admin.name === authData.name)?.actions || 0;
     }, [adminStats, authData.name]);
     return (
-        <div className="p-4 mb-2 md:mb-4 md:rounded-xl border border-border bg-card text-card-foreground shadow-sm">
+        <div className="p-4 mb-2 md:mb-4 md:rounded-xl border border-border bg-card text-card-foreground shadow-xs">
             <div className="flex flex-wrap-reverse gap-2">
                 <div className='relative min-w-44 grow'>
                     <Input
@@ -176,7 +176,7 @@ export function HistorySearchBox({ doSearch, initialState, adminStats }: History
                     />
                     {hasSearchText ? (
                         <button
-                            className="absolute right-2 inset-y-0 text-zinc-500 dark:text-zinc-400 ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-lg"
+                            className="absolute right-2 inset-y-0 text-zinc-500 dark:text-zinc-400 ring-offset-background transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-lg"
                             onClick={clearSearchBtn}
                         >
                             <XIcon />
@@ -196,7 +196,7 @@ export function HistorySearchBox({ doSearch, initialState, adminStats }: History
                                 role="combobox"
                                 aria-expanded={isSearchTypeDropdownOpen}
                                 onClick={() => setSearchTypeDropdownOpen(!isSearchTypeDropdownOpen)}
-                                className="xs:w-48 justify-between border-input bg-black/5 dark:bg-black/30 hover:dark:bg-primary grow md:grow-0"
+                                className="xs:w-48 justify-between border-input bg-black/5 dark:bg-black/30 dark:hover:bg-primary grow md:grow-0"
                             >
                                 Search by {selectedSearchType.label}
                                 <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -286,7 +286,7 @@ export function HistorySearchBox({ doSearch, initialState, adminStats }: History
                         Has Notes
                     </Button>
 
-                    <div className="flex justify-end flex-grow">
+                    <div className="flex justify-end grow">
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button variant="outline" className="grow md:grow-0">

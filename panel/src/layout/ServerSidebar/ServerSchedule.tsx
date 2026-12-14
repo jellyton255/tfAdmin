@@ -175,7 +175,7 @@ export default function ServerSchedule() {
                 <Button
                     size='xs'
                     variant='ghost'
-                    className='flex-grow bg-muted border shadow'
+                    className='grow bg-muted border shadow-sm'
                     disabled={!hasSchedulePerms || disableAddEditBtn}
                     onClick={handleEdit}
                 >
@@ -185,7 +185,7 @@ export default function ServerSchedule() {
                 <Button
                     size='xs'
                     variant='ghost'
-                    className='flex-grow bg-muted border shadow'
+                    className='grow bg-muted border shadow-sm'
                     disabled={!hasSchedulePerms || disableAddEditBtn}
                     onClick={handleAddSchedule}
                 >
@@ -196,7 +196,7 @@ export default function ServerSchedule() {
                 <Button
                     size='xs'
                     variant='ghost'
-                    className='flex-grow bg-muted border shadow'
+                    className='grow bg-muted border shadow-sm'
                     onClick={handleCancel}
                     disabled={!hasSchedulePerms}
                 >
@@ -207,7 +207,7 @@ export default function ServerSchedule() {
                 <Button
                     size='xs'
                     variant='ghost'
-                    className='flex-grow bg-muted border'
+                    className='grow bg-muted border'
                     onClick={handleEnable}
                     disabled={!hasSchedulePerms}
                 >

@@ -45,7 +45,7 @@ const navButtonClasses = `h-11 w-11 sm:h-10 sm:min-w-max sm:px-2 lg:px-3
     flex justify-center items-center gap-2
     rounded-md border text-sm text-muted-foreground transition-colors
     hover:bg-muted hover:text-foreground hover:border-input
-    ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
+    ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
 `;
 
 const isApple = /Mac|iPhone|iPad/.test(navigator.platform);
@@ -61,7 +61,7 @@ function ButtonQuickSearch({ className }: NavButtonProps) {
                 // the desktop nav fills the header between lg and 2xl, so the field folds to its icon there
                 'sm:h-10 sm:w-48 sm:justify-start sm:pl-3 sm:pr-2 lg:w-10 lg:justify-center lg:px-0 2xl:w-52 2xl:justify-start 2xl:pl-3 2xl:pr-2 3xl:w-96',
                 'bg-background shadow-[inset_0_1px_2px_rgb(0_0_0/0.45)] hover:border-foreground/25 hover:text-foreground',
-                'ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                'ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                 className,
             )}
             title={`Search (${quickSearchKeys.join(' ')})`}
@@ -172,11 +172,11 @@ function AuthedHeaderFragment() {
 
     return (
         <DropdownMenu>
-            <DropdownMenuTrigger className="flex flex-row items-center gap-2 sm:gap-3 ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-lg">
+            <DropdownMenuTrigger className="flex flex-row items-center gap-2 sm:gap-3 ring-offset-background transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-lg">
                 <span className="hidden xl:block text-muted-foreground">{authData.name}</span>
                 <Avatar
                     className="w-11 h-11 sm:w-10 sm:h-10 rounded-md text-2xl 
-                        transition-all focus-visible:outline-none
+                        transition-all focus-visible:outline-hidden
                         hover:border-zinc-500 hover:border"
                     username={authData.name}
                     profilePicture={authData.profilePicture}
@@ -217,9 +217,9 @@ function AuthedHeaderFragment() {
 export function Header() {
     return (
         <header className="sticky top-0 z-20 flex flex-col items-center justify-center
-            border-b bg-card text-card-foreground border-card-background shadow-lg md:shadow-sm">
+            border-b bg-card text-card-foreground border-card-background shadow-lg md:shadow-xs">
             <div className="h-14 lg:px-3 px-2 w-full max-w-[1920px] flex flex-row justify-between transition-all">
-                <div className="flex flex-row items-center flex-grow gap-5 mr-5">
+                <div className="flex flex-row items-center grow gap-5 mr-5">
                     <div className="w-sidebar hidden xl:flex justify-center">
                         <NavLink href="/">
                             {/* <h2 className="text-4xl font-bold text-pink-500 saturate-150">Option XYZ</h2> */}
@@ -233,7 +233,7 @@ export function Header() {
                     <div className="lg:hidden">
                         <ServerTitle />
                     </div>
-                    <nav className="hidden lg:block flex-grow">
+                    <nav className="hidden lg:block grow">
                         <DesktopNavbar />
                     </nav>
                 </div>

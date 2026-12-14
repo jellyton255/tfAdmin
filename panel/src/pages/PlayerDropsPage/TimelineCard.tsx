@@ -68,7 +68,7 @@ const TimelineCard = memo(({
     }, [summaryData, displayLod]);
 
     return (
-        <div className="md:rounded-xl border bg-card shadow-sm flex flex-col">
+        <div className="md:rounded-xl border bg-card shadow-xs flex flex-col">
             <div className="flex flex-row items-center justify-between px-1 sm:px-4 border-b rounded-t-[inherit] bg-secondary/35">
                 <div className="flex items-center py-2 space-x-2">
                     <div className='hidden xs:block'><DoorOpenIcon className="size-4" /></div>

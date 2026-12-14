@@ -19,13 +19,13 @@ export function ServerSidebar({ isSheet }: ServerSidebarProps) {
             )}
         >
             <div className={cn(
-                !isSheet && 'rounded-xl border bg-card text-card-foreground shadow-sm p-4',
+                !isSheet && 'rounded-xl border bg-card text-card-foreground shadow-xs p-4',
             )}>
                 <ServerMenu />
             </div>
             <hr className={isSheet ? 'block' : 'hidden'} />
             <div className={cn(
-                !isSheet && 'rounded-xl border bg-card text-card-foreground shadow-sm p-4',
+                !isSheet && 'rounded-xl border bg-card text-card-foreground shadow-xs p-4',
                 'flex flex-col gap-4'
             )}>
                 {/* <h2 className="text-lg font-semibold tracking-tight overflow-hidden text-ellipsis">

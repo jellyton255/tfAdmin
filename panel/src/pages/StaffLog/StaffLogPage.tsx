@@ -47,7 +47,7 @@ function EntryRow({ entry }: { entry: EverfallStaffLogEntry }) {
                 </span>
             </span>
             <span>{formatAction(entry.action)}</span>
-            <span className="max-lg:col-span-2 text-muted-foreground whitespace-pre-wrap break-words">{entry.message}</span>
+            <span className="max-lg:col-span-2 text-muted-foreground whitespace-pre-wrap wrap-break-word">{entry.message}</span>
             <span className="max-lg:hidden text-muted-foreground">{originLabels[entry.origin]}</span>
         </div>
     );

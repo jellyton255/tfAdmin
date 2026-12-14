@@ -1,11 +1,81 @@
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/jetbrains-mono";
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/geist-mono";
+@import '@fontsource-variable/inter' layer(base);
+@import '@fontsource-variable/jetbrains-mono' layer(base);
+@import '@fontsource-variable/geist' layer(base);
+@import '@fontsource-variable/geist-mono' layer(base);
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@config '../tailwind.config.cjs';
+
+/* keep v3 hover behavior on touch devices */
+@custom-variant hover (&:hover);
+
+/* keep the Tailwind 3 look: v3 palette hex values and absolute text line heights */
+@theme {
+    --color-amber-300: #fcd34d;
+    --color-amber-600: #d97706;
+    --color-blue-800: #1e40af;
+    --color-emerald-300: #6ee7b7;
+    --color-emerald-600: #059669;
+    --color-fuchsia-500: #d946ef;
+    --color-fuchsia-600: #c026d3;
+    --color-gray-400: #9ca3af;
+    --color-gray-500: #6b7280;
+    --color-gray-600: #4b5563;
+    --color-gray-900: #111827;
+    --color-green-500: #22c55e;
+    --color-green-600: #16a34a;
+    --color-green-800: #166534;
+    --color-pink-500: #ec4899;
+    --color-pink-600: #db2777;
+    --color-red-500: #ef4444;
+    --color-red-600: #dc2626;
+    --color-red-800: #991b1b;
+    --color-rose-300: #fda4af;
+    --color-rose-600: #e11d48;
+    --color-rose-800: #9f1239;
+    --color-sky-300: #7dd3fc;
+    --color-sky-600: #0284c7;
+    --color-violet-300: #c4b5fd;
+    --color-violet-600: #7c3aed;
+    --color-yellow-600: #ca8a04;
+    --color-zinc-100: #f4f4f5;
+    --color-zinc-200: #e4e4e7;
+    --color-zinc-300: #d4d4d8;
+    --color-zinc-400: #a1a1aa;
+    --color-zinc-500: #71717a;
+    --color-zinc-600: #52525b;
+    --color-zinc-700: #3f3f46;
+    --color-zinc-800: #27272a;
+    --color-zinc-900: #18181b;
+
+    --text-xs--line-height: 1rem;
+    --text-sm--line-height: 1.25rem;
+    --text-base--line-height: 1.5rem;
+    --text-lg--line-height: 1.75rem;
+    --text-xl--line-height: 1.75rem;
+    --text-2xl--line-height: 2rem;
+    --text-3xl--line-height: 2.25rem;
+    --text-4xl--line-height: 2.5rem;
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
 
 @layer base {
     .root-og {
@@ -30,8 +100,8 @@
         --ring: 240 10% 3.9%;
         --radius: 0.5rem;
 
-        --font-sans: "Inter Variable";
-        --font-mono: "JetBrains Mono Variable";
+        --tx-font-sans: "Inter Variable";
+        --tx-font-mono: "JetBrains Mono Variable";
     }
 
     :root {
@@ -92,8 +162,8 @@
         --info-inline: 194.8 83% 37%;
 
         /* Other stuff - common for dark an light themes */
-        --font-sans: "Inter Variable";
-        --font-mono: "JetBrains Mono Variable";
+        --tx-font-sans: "Inter Variable";
+        --tx-font-mono: "JetBrains Mono Variable";
         --radius: 0.5rem;
     }
 
@@ -119,8 +189,8 @@
         --ring: 240 4.9% 83.9%;
 
         /* Other stuff */
-        --font-sans: "Inter Variable";
-        --font-mono: "JetBrains Mono Variable";
+        --tx-font-sans: "Inter Variable";
+        --tx-font-mono: "JetBrains Mono Variable";
     }
 
     .dark {
@@ -283,7 +353,18 @@
 
 /* Everfall: surfaces that match ef_administration use its Geist type */
 .ef-type {
-    --font-sans: "Geist Variable";
-    --font-mono: "Geist Mono Variable";
+    --tx-font-sans: "Geist Variable";
+    --tx-font-mono: "Geist Mono Variable";
 }
 
+/* v3 preflight gave buttons a pointer cursor and left the browser table cell padding */
+@layer base {
+    th,
+    td {
+        padding: 1px;
+    }
+    button:not(:disabled),
+    [role="button"]:not(:disabled) {
+        cursor: pointer;
+    }
+}

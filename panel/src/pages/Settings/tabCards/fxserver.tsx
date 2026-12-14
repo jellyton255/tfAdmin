@@ -64,7 +64,7 @@ function RestartScheduleBox({ restartTimes, setRestartTimes, disabled }: Restart
     )
 
     return (
-        <div className="py-3 px-2 min-h-[4.5rem] flex items-center border rounded-lg">
+        <div className="py-3 px-2 min-h-18 flex items-center border rounded-lg">
             <div className={cn("w-full flex items-center gap-2", disabled && 'cursor-not-allowed')}>
                 <div className="flex flex-wrap gap-2 grow" ref={animationParent} >
                     {restartTimes && restartTimes.length === 0 && (

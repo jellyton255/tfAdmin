@@ -14,7 +14,7 @@ function DiagnosticsInfoTreeLine({ label, content, isLast, maxLabelLength }: Dia
     let textContent: React.ReactNode;
     if (typeof content === 'object' && content !== null) {
         textContent = Object.entries(content).map(([key, value], i) => (
-            <code key={key} className="inline-block rounded-sm font-mono px-[0.25rem] border bg-secondary/35">
+            <code key={key} className="inline-block rounded-sm font-mono px-1 border bg-secondary/35">
                 <span className="text-muted-foreground">{key}:</span>
                 <span className="text-primary dark:text-warning-inline font-bold">{value}</span>
             </code>
@@ -37,7 +37,8 @@ function DiagnosticsInfoTreeLine({ label, content, isLast, maxLabelLength }: Dia
             <span className="inline-block text-sm mr-0.5">
                 {label}:
             </span>
-            <span className="text-xs space-x-1">
+            {/* v3 space-x (left margin from the second child) keeps the wrapped chips where they were */}
+            <span className="text-xs [&>:not([hidden])~:not([hidden])]:ml-1">
                 {textContent}
             </span>
         </div>
