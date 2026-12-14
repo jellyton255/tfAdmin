@@ -30,7 +30,7 @@ const jweHeader = {
  * NOTE: the register functions don't throw because we rather break stats than txAdmin itself
  */
 export default class TxRuntimeMetrics {
-    #publicKey: jose.KeyLike | undefined;
+    #publicKey: Awaited<ReturnType<typeof jose.importSPKI>> | undefined;
 
     #fxServerBootSeconds: number | false = false;
     public readonly loginOrigins = new MultipleCounter();
@@ -80,7 +80,7 @@ export default class TxRuntimeMetrics {
      */
     async loadStatsPublicKey() {
         try {
-            this.#publicKey = await jose.importSPKI(statsPublicKeyPem, 'RS256');
+            this.#publicKey = await jose.importSPKI(statsPublicKeyPem, jweHeader.alg); //jose 6 keys are WebCrypto keys bound to one algorithm
         } catch (error) {
             fatalError.StatsTxRuntime(0, 'Failed to load stats public key.', error);
         }

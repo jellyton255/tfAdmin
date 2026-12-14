@@ -57,15 +57,16 @@ export const handleOauthCallback = async (ctx: InitializedCtx, redirectUri: stri
     } catch (e) {
         const error = e as any;
         console.warn(`Code Exchange error: ${error.message}`);
-        if (error.tolerance !== undefined) {
+        //openid-client 6 error codes (oauth4webapi)
+        if (error.code === 'OAUTH_JWT_TIMESTAMP_CHECK_FAILED') {
             return {
                 errorCode: 'clock_desync',
             };
-        } else if (error.code === 'ETIMEDOUT') {
+        } else if (error.code === 'OAUTH_TIMEOUT') {
             return {
                 errorCode: 'timeout',
             };
-        } else if (error.message.startsWith('state mismatch')) {
+        } else if (error.code === 'OAUTH_INVALID_RESPONSE' && error.cause?.message?.includes('"state"')) {
             return {
                 errorCode: 'invalid_state', //same as invalid_session?
             };
