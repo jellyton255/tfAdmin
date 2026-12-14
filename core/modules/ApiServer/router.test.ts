@@ -72,7 +72,7 @@ const call = async (method: string, route: string, token?: string, body?: unknow
         },
         body: body !== undefined ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined,
     });
-    const json = await resp.json().catch(() => null);
+    const json: any = await resp.json().catch(() => null);
     return { status: resp.status, headers: resp.headers, json };
 };
 

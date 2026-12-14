@@ -219,7 +219,8 @@ afterAll(async () => {
 
 const get = async (route: string, bearer = token) => {
     const resp = await fetch(baseUrl + route, { headers: { Authorization: `Bearer ${bearer}` } });
-    return { status: resp.status, json: await resp.json().catch(() => null) };
+    const json: any = await resp.json().catch(() => null);
+    return { status: resp.status, json };
 };
 
 

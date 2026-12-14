@@ -274,7 +274,8 @@ const call = async (method: string, route: string, body?: unknown, bearer = root
         },
         body: body !== undefined ? JSON.stringify(body) : undefined,
     });
-    return { status: resp.status, json: await resp.json().catch(() => null) };
+    const json: any = await resp.json().catch(() => null);
+    return { status: resp.status, json };
 };
 const lastEvent = (type: string) => events.filter((e) => e.type === type).at(-1)?.data;
 
