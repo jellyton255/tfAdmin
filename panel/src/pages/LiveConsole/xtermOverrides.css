@@ -1,24 +1,19 @@
-/* Overrides the browser default ugly scroll bar */
+/* Overrides the default xterm scroll bar */
 .xterm-decoration-overview-ruler {
     right: 8px;
 }
 
-.xterm-viewport {
-    scrollbar-width: thin; /* Firefox Only */
-    scrollbar-color: hsl(var(--secondary)) hsl(var(--card));
-    padding-right: 8px;
+/* xterm 6 draws its own scroll bar; keep the thin, always-visible look of the old native one */
+.xterm .xterm-scrollable-element > .scrollbar.vertical,
+.xterm .xterm-scrollable-element > .scrollbar.vertical.invisible {
+    opacity: 1;
+    pointer-events: auto;
 }
 
-.xterm-viewport::-webkit-scrollbar {
-    width: 8px;
-}
-
-.xterm-viewport::-webkit-scrollbar-track {
-    background: hsl(var(--card));
-}
-
-.xterm-viewport::-webkit-scrollbar-thumb {
-    background-color: hsl(var(--secondary));
+.xterm .xterm-scrollable-element > .scrollbar.vertical > .slider {
+    left: auto !important;
+    right: 0;
+    width: 8px !important;
     border-radius: 8px;
-    border: 0px none hsl(var(--card));
+    background: hsl(var(--secondary)) !important;
 }

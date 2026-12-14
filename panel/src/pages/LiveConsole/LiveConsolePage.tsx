@@ -1,6 +1,5 @@
 /* eslint-disable no-control-regex */
 import { Terminal } from '@xterm/xterm';
-import { CanvasAddon } from '@xterm/addon-canvas';
 import { FitAddon } from '@xterm/addon-fit';
 import { SearchAddon } from '@xterm/addon-search';
 import { WebLinksAddon } from '@xterm/addon-web-links';
@@ -119,7 +118,6 @@ export default function LiveConsolePage() {
             term.loadAddon(fitAddon);
             term.loadAddon(searchAddon);
             term.loadAddon(webLinksAddon);
-            term.loadAddon(new CanvasAddon());
             term.loadAddon(new ScrollDownAddon(jumpBottomBtnRef.current, containerRef.current));
             term.open(containerRef.current);
             term.write('\x1b[?25l'); //hide cursor

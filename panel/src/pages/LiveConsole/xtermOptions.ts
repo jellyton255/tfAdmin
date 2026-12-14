@@ -64,7 +64,7 @@ export const xtermOptions: ITerminalOptions | ITerminalInitOnlyOptions = {
     fontWeightBold: "600",
     allowProposedApi: true,
     allowTransparency: true,
-    overviewRulerWidth: 15,
+    overviewRuler: { width: 15 },
     ...terminalDefaultOptions,
     ...DensityModes[terminalDefaultOptions.density],
 };
