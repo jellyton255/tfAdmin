@@ -2,11 +2,11 @@ import { cn } from "@/lib/utils";
 import { ScrollArea } from "./ui/scroll-area";
 import type { ScrollAreaProps } from "@radix-ui/react-scroll-area";
 
-type StyledDivProps = JSX.IntrinsicElements["div"];
+type StyledDivProps = React.JSX.IntrinsicElements["div"];
 
 export type ModalTabInfo = {
     title: string;
-    icon: JSX.Element;
+    icon: React.JSX.Element;
     className?: string;
 }
 

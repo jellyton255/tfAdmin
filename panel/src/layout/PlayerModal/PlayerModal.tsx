@@ -32,7 +32,7 @@ type PlayerWindowProps = {
 function PlayerWindow({ playerRef, data, view, setView, refreshModalData }: PlayerWindowProps) {
     const { player, serverTime } = data;
 
-    let body: JSX.Element;
+    let body: React.JSX.Element;
     if ('citizenId' in view) {
         body = <PlayerCharacterPage playerRef={playerRef} citizenId={view.citizenId} />;
     } else if (view.section === 'history') {

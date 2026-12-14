@@ -22,7 +22,7 @@ export function AppErrorFallback({ error }: FallbackProps) {
             <GenericErrorBoundaryCard
                 title="App Error:"
                 description="Due to an unexpected error, the panel has crashed."
-                error={error}
+                error={error instanceof Error ? error : new Error(String(error))}
                 resetButton={<Button variant="outline" onClick={refreshPage}>Refresh</Button>}
             />
         </div>
@@ -36,7 +36,7 @@ export function PageErrorFallback({ error, resetErrorBoundary }: FallbackProps) 
             <GenericErrorBoundaryCard
                 title="Page Error:"
                 description="There was an error rendering this page."
-                error={error}
+                error={error instanceof Error ? error : new Error(String(error))}
                 resetButton={<Button variant="outline" onClick={resetErrorBoundary}>Go Back</Button>}
             />
         </div>

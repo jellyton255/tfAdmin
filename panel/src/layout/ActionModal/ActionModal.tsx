@@ -111,7 +111,7 @@ export default function ActionModal() {
         }
     }
 
-    let pageTitle: JSX.Element;
+    let pageTitle: React.JSX.Element;
     if (modalData) {
         const displayName = modalData.action.playerName !== false
             ? <span>{modalData.action.playerName}</span>

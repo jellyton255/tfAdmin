@@ -42,7 +42,7 @@ type LiveConsoleFooterProps = {
     consoleClear: () => void;
     toggleSaveSheet: () => void;
     toggleSearchBar: () => void;
-    termInputRef: React.RefObject<HTMLInputElement>;
+    termInputRef: React.RefObject<HTMLInputElement | null>;
 }
 
 export default function LiveConsoleFooter(props: LiveConsoleFooterProps) {

@@ -78,7 +78,7 @@ type DndSortableGroupProps = {
 }
 
 export function DndSortableGroup({ onDragEnd, className, children, ids }: DndSortableGroupProps) {
-    const [autoAnimateParentRef, enableAnimations] = useAutoAnimate();
+    const [autoAnimateParentRef, enableAnimations] = useAutoAnimate<HTMLOListElement>();
     const sensors = useSensors(
         useSensor(PointerSensor),
         useSensor(KeyboardSensor, {

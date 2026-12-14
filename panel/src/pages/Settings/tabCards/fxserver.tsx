@@ -39,7 +39,7 @@ type RestartScheduleBoxProps = {
 
 function RestartScheduleBox({ restartTimes, setRestartTimes, disabled }: RestartScheduleBoxProps) {
     const [isTimeInputOpen, setIsTimeInputOpen] = useState(false);
-    const [animationParent] = useAutoAnimate();
+    const [animationParent] = useAutoAnimate<HTMLDivElement>();
 
     const addTime = (time: string) => {
         if (!restartTimes || disabled) return;

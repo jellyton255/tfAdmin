@@ -79,13 +79,15 @@ const ThreadPerfChart = memo(({ data, minTickIntervalMarker, width, height }: Th
     minTickIntervalMarker = undefined;
 
     if (!width || !height) return null;
+    //nivo 0.99 dropped tooltip.wrapper; extra tooltip keys are spread onto the wrapper div instead
+    const tooltipTheme = { container: {}, zIndex: 10000 };
     return (
         <Bar
             height={height}
             width={width}
             data={data}
             theme={{
-                tooltip: { wrapper: { zIndex: 10000 } },
+                tooltip: tooltipTheme,
                 text: {
                     fontSize: '12px',
                     fontWeight: 600,

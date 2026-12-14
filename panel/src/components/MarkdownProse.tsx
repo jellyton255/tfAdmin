@@ -85,9 +85,8 @@ export default function MarkdownProse({ md, isSmall, isTitle, isToast, className
     // md = '```\n{\n\t"aaa": "bbb",\n\t"ccc": true\n}\n```';
     const processed = softBreaksOutsideCode(stripIndent(md));
     return (
-        <Markdown
-            remarkPlugins={remarkPlugins}
-            components={customComponents}
+        //react-markdown 10 dropped the className prop; 9 wrapped the output in this same div
+        <div
             className={cn(
                 'prose dark:prose-invert prose-zinc',
                 isSmall && 'prose-sm',
@@ -96,7 +95,12 @@ export default function MarkdownProse({ md, isSmall, isTitle, isToast, className
                 className,
             )}
         >
-            {processed}
-        </Markdown>
+            <Markdown
+                remarkPlugins={remarkPlugins}
+                components={customComponents}
+            >
+                {processed}
+            </Markdown>
+        </div>
     );
 }

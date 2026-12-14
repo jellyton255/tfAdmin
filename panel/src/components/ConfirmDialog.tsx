@@ -16,7 +16,7 @@ import { useOnClickOutside } from "usehooks-ts";
 
 
 export default function ConfirmDialog() {
-    const modalRef = useRef(null);
+    const modalRef = useRef<HTMLDivElement>(null);
     const dialogState = useConfirmDialogState();
     const closeDialog = useCloseConfirmDialog();
 

@@ -43,7 +43,7 @@ export type RouteType = {
     path: string;
     title: string;
     permission?: string;
-    Page: JSX.Element;
+    Page: React.JSX.Element;
 };
 
 export const allRoutes: RouteType[] = [
