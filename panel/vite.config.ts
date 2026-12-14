@@ -29,7 +29,8 @@ const baseConfig = {
             input: undefined, //placeholder
 
             output: {
-                banner: licenseBanner('..', true),
+                //rolldown minifies after `banner`, which dropped it; `postBanner` is added after minification
+                postBanner: licenseBanner('..', true),
                 //Adding hash to help with cache busting
                 hashCharacters: 'base36',
                 entryFileNames: `[name]-[hash].v800.js`,
