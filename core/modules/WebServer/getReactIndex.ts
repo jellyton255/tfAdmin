@@ -151,8 +151,8 @@ export default async function getReactIndex(ctx: CtxWithVars | AuthedCtx) {
     //Prepare placeholders
     const replacers: { [key: string]: string } = {};
     replacers.basePath = `<base href="${escapeHtmlAttribute(basePath)}">`;
-    replacers.ogTitle = escapeHtmlAttribute(`txAdmin - ${txConfig.general.serverName}`);
-    replacers.ogDescripttion = escapeHtmlAttribute(`Manage & Monitor your FiveM/RedM Server with txAdmin v${txEnv.txaVersion} atop FXServer ${txEnv.fxsVersion}`);
+    replacers.ogTitle = escapeHtmlAttribute(`tfAdmin - ${txConfig.general.serverName}`);
+    replacers.ogDescripttion = escapeHtmlAttribute(`Everfall server management on tfAdmin, based on txAdmin v${txEnv.txaVersion}, atop FXServer ${txEnv.fxsVersion}`);
     replacers.txConstsInjection = `<script>window.txConsts = ${escapeHtmlRawText(JSON.stringify(injectedConsts))};</script>`;
     replacers.devModules = txDevEnv.ENABLED ? devModulesScript : '';
 

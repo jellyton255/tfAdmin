@@ -34,7 +34,7 @@ export const pageErrorStatusAtom = atom(false);
 /**
  * Page title management
  */
-const DEFAULT_TITLE = 'txAdmin';
+const DEFAULT_TITLE = 'tfAdmin';
 const faviconEl = document.getElementById('favicon') as HTMLLinkElement;
 const pageTitleAtom = atom(DEFAULT_TITLE);
 

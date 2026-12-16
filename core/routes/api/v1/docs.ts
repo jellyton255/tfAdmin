@@ -13,7 +13,8 @@ const page = `<!doctype html>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>txAdmin API</title>
+    <title>tfAdmin API</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon_default.svg">
     <link rel="stylesheet" href="${CDN}/swagger-ui.css" integrity="${CSS_SRI}" crossorigin="anonymous">
     <style>body { margin: 0; } .swagger-ui .topbar { display: none; }</style>
 </head>
