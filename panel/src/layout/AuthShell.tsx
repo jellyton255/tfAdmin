@@ -4,7 +4,7 @@ import CfxreCallback from "../pages/auth/CfxreCallback";
 import AddMasterPin from "../pages/auth/AddMasterPin";
 import AddMasterCallback from "../pages/auth/AddMasterCallback";
 import { Card } from "../components/ui/card";
-import { LogoFullSquareGreen } from "@/components/Logos";
+import { EverfallLogo } from "@/components/Logos";
 import { useThemedImage } from "@/hooks/theme";
 import { AuthError } from "@/pages/auth/errors";
 import VersionLine from "@/components/VersionLine";
@@ -30,7 +30,7 @@ export default function AuthShell() {
                         alt={window.txConsts.providerName}
                     />
                 ) : (
-                    <LogoFullSquareGreen className="w-36 xs:w-52 mx-auto" />
+                    <EverfallLogo className="w-48 xs:w-64 h-auto mx-auto" />
                 )}
 
                 <Card className="min-h-80 mt-4 xs:mt-8 mb-4 flex items-center justify-center bg-card/40 rounded-none xs:rounded-lg">

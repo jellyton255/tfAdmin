@@ -11,7 +11,7 @@ import { advancedCommands } from "@shared/advancedCommands";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import JsonCodeBlock from "@/components/JsonCodeBlock";
 import MarkdownProse from "@/components/MarkdownProse";
-import { cn, downloadTextFile } from "@/lib/utils";
+import { downloadTextFile } from "@/lib/utils";
 import { txToast } from "@/components/TxToaster";
 import type {
     RunAdvancedCommandResp,
@@ -241,17 +241,6 @@ export default function AdvancedPage() {
                 <OutputArea output={output} />
             </div>
 
-            {/* txSnaily */}
-            <img
-                className={cn(
-                    "absolute bottom-0 right-0 size-64 opacity-35 pointer-events-none",
-                    "border border-transparent",
-                    isLoading && "opacity-100 animate-bounce",
-                )}
-                // FIXME:NEXT:UPDATE: needs the gen9 url too, see the NOTE:NUIFIX block in develop's DynamicAdvert.tsx
-                src={`${window.txConsts.isWebInterface ? '' : 'nui://monitor/web/public/'}img/txSnaily2anim_320.png`}
-                alt="Not A Meme"
-            />
         </div>
     )
 }

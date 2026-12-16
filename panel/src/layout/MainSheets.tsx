@@ -6,7 +6,7 @@ import { MenuNavLink, NavLink } from "@/components/MainPageLink";
 import { BriefcaseIcon, ClipboardCheckIcon, ClipboardListIcon, CloudSunIcon, DoorOpenIcon, InboxIcon, LandmarkIcon, ListIcon, PackageIcon, PieChartIcon, ScrollIcon, ScrollTextIcon, SettingsIcon, ShieldCheckIcon, UserCheckIcon, UserSquare2Icon, UsersIcon, ZapIcon } from 'lucide-react';
 import { PlayerlistSidebar } from "./PlayerlistSidebar/PlayerlistSidebar";
 import { useAdminPerms } from "@/hooks/auth";
-import { LogoFullSquareGreen } from "@/components/Logos";
+import { EverfallLogo } from "@/components/Logos";
 
 
 export function GlobalMenuSheet() {
@@ -24,7 +24,7 @@ export function GlobalMenuSheet() {
                     <SheetHeader>
                         <SheetTitle className="py-6">
                             <NavLink href="/">
-                                <LogoFullSquareGreen className="h-9 hover:scale-105 hover:brightness-110" />
+                                <EverfallLogo className="h-6 w-auto" />
                             </NavLink>
                         </SheetTitle>
                     </SheetHeader>

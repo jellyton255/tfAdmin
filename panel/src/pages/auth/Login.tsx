@@ -6,7 +6,6 @@ import { Label } from "@/components/ui/label";
 import { KeyRoundIcon, Loader2, LogInIcon } from "lucide-react";
 import { ApiOauthRedirectResp, ApiVerifyPasswordReq, ApiVerifyPasswordResp } from '@shared/authApiTypes';
 import { useAuth } from '@/hooks/auth';
-import './cfxreLoginButton.css';
 import { useLocation } from "wouter";
 import { fetchWithTimeout } from '@/hooks/fetch';
 import { processFetchError } from './errors';
@@ -44,7 +43,6 @@ function HeaderServerInfo() {
         <ServerGlowIcon
             iconFilename={server.icon}
             serverName={server.name}
-            gameName={server.game}
         />
         <div className="grow xs:h-full flex flex-col xs:justify-between">
             <div className="text-xl xs:text-2xl font-semibold line-clamp-1">
@@ -232,7 +230,7 @@ export default function Login() {
         } else if (hash === LogoutReasonHash.EXPIRED) {
             setErrorMessage('Session Expired.');
         } else if (hash === LogoutReasonHash.UPDATED) {
-            setErrorMessage('txAdmin updated!\nPlease login again.');
+            setErrorMessage('tfAdmin updated!\nPlease login again.');
         } else if (hash === LogoutReasonHash.MASTER_ALREADY_SET) {
             setErrorMessage('Master account already configured.');
         }
@@ -296,8 +294,6 @@ export default function Login() {
                     )} Login
                 </Button>
                 <Button
-                    className="cfxrebtn"
-                    variant='outline'
                     disabled={isFetching}
                     onClick={handleRedirect}
                 >

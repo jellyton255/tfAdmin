@@ -15,7 +15,7 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { serverNameAtom } from "@/hooks/status";
 import { playerCountAtom } from "@/hooks/playerlist";
 import { quickSearchOpenAtom, useAccountModal } from "@/hooks/dialogs";
-import { LogoSquareGreen, LogoFullSquareGreen } from "@/components/Logos";
+import { EverfallLogo, EverfallMark } from "@/components/Logos";
 import { NavLink } from "@/components/MainPageLink";
 import { panelOutdatedAtom } from "@/hooks/connection";
 
@@ -222,12 +222,11 @@ export function Header() {
                 <div className="flex flex-row items-center grow gap-5 mr-5">
                     <div className="w-sidebar hidden xl:flex justify-center">
                         <NavLink href="/">
-                            {/* <h2 className="text-4xl font-bold text-pink-500 saturate-150">Option XYZ</h2> */}
-                            <LogoFullSquareGreen className="h-9 hover:scale-105 hover:brightness-110" />
+                            <EverfallLogo className="h-6 w-auto" />
                         </NavLink>
                     </div>
                     <NavLink href="/" className="hidden sm:max-xl:block">
-                        <LogoSquareGreen className="h-8 w-8 lg:h-10 lg:w-10 hover:scale-105 hover:brightness-110" />
+                        <EverfallMark className="w-9 lg:w-11 h-auto text-foreground" />
                     </NavLink>
 
                     <div className="lg:hidden">

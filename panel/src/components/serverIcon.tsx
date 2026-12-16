@@ -4,22 +4,15 @@ import { AvatarFallback, AvatarImage, Avatar as ShadcnAvatar } from "./ui/avatar
 
 type ServerIconProps = {
     serverName?: string;
-    gameName?: string;
     iconFilename?: string;
     className?: string;
     extraClasses?: string;
 };
 
-export function ServerIcon({ serverName, gameName, iconFilename, className, extraClasses }: ServerIconProps) {
-    let fallbackUrl: string;
-    if (gameName === 'fivem') {
-        fallbackUrl = '/img/fivem-server-icon.png';
-    } else if (gameName === 'redm') {
-        fallbackUrl = '/img/redm-server-icon.png';
-    } else {
-        fallbackUrl = '/img/unknown-server-icon.png';
-    }
+//The Everfall tile stands in when FXServer has no server icon
+const fallbackUrl = '/favicon_default.svg';
 
+export function ServerIcon({ serverName, iconFilename, className, extraClasses }: ServerIconProps) {
     let iconUrl = fallbackUrl;
     if (iconFilename && /^icon-([a-f0-9]{16})\.png$/.test(iconFilename)) {
         iconUrl = `/.runtime/${iconFilename}`;
