@@ -525,6 +525,21 @@ importers:
         specifier: ^6.1.1
         version: 6.1.1(typescript@5.9.3)(vite@8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
+  resource_ts:
+    devDependencies:
+      '@citizenfx/client':
+        specifier: 2.0.38781-1
+        version: 2.0.38781-1
+      '@citizenfx/server':
+        specifier: 2.0.37872-1
+        version: 2.0.37872-1
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
+      txadmin-shared:
+        specifier: workspace:*
+        version: link:../shared
+
   shared: {}
 
 packages:
@@ -605,6 +620,12 @@ packages:
 
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
+
+  '@citizenfx/client@2.0.38781-1':
+    resolution: {integrity: sha512-MzWV1m7xzFHL+g359vHqFa+99w6J4bGU8zNUxNwQCRxcFo+a1MZhKfHF8622GdGbWp9nyPsq02T9QPoMU6DCSw==}
+
+  '@citizenfx/server@2.0.37872-1':
+    resolution: {integrity: sha512-13s0Ra8jN8gL/2wRtVeCM2Zugfn65GwRfpl36UK8GQNtGhjTeVXuaTLh2IIoqP9gqcQuiM+vnKjO3+Uik1Rsdw==}
 
   '@commander-js/extra-typings@15.1.0':
     resolution: {integrity: sha512-FsI7l5tFON52RyyDKyCkvwFl+peHZuP5TZ7AhxbDFGo/5T6KQd4+KE48aJ8jrDSSAQDvZ8hYKX47fmwZ5bGFNw==}
@@ -5753,6 +5774,10 @@ snapshots:
     dependencies:
       hashery: 1.5.1
       keyv: 5.6.0
+
+  '@citizenfx/client@2.0.38781-1': {}
+
+  '@citizenfx/server@2.0.37872-1': {}
 
   '@commander-js/extra-typings@15.1.0(commander@15.1.0)':
     dependencies:

@@ -2,12 +2,12 @@ const modulename = 'UpdateChecker';
 import consoleFactory from '@lib/console';
 import { UpdateDataType } from '@shared/otherTypes';
 import { UpdateAvailableEventType } from '@shared/socketioTypes';
-import { queryChangelogApi } from './queryChangelogApi';
+import { queryTxApi } from './queryTxApi';
 const console = consoleFactory(modulename);
 
 
 /**
- * Checks the Cfx changelog API for FXServer artifact updates.
+ * Checks txApi for FXServer artifact updates.
  * tfAdmin does not follow the stock txAdmin release stream: its own build and upstream
  * merge status come from @lib/tfadminStatus instead.
  */
@@ -33,7 +33,7 @@ export default class UpdateChecker {
      * Check for FXServer updates
      */
     async checkChangelog() {
-        const fxsUpdate = await queryChangelogApi();
+        const fxsUpdate = (await queryTxApi())?.fxs;
         if (!fxsUpdate) return;
         this.fxsUpdateData = fxsUpdate;
         console.verbose.debug(`FXServer update available: ${fxsUpdate.version}`);

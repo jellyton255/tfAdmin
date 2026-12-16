@@ -220,7 +220,7 @@ function runBootChild(bundlePath) {
     Object.assign(globalThis, {
         ExecuteCommand: () => {},
         GetConvar: (name, fallback) => {
-            if (name === 'version') return 'FXServer-master v1.0.0.17000 linux';
+            if (name === 'version') return 'FXServer-master v1.0.0.38435 linux';
             if (name === 'citizen_root') return process.env.SMOKE_CITIZEN_ROOT;
             return fallback;
         },

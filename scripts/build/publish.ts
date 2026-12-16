@@ -6,6 +6,7 @@ import {
     licenseBanner,
 } from './utils';
 import { writeBuildStamp } from './tfadminBuild';
+import { buildResource } from './resource';
 
 
 //Detect the tag/version and set the .cienv file
@@ -15,6 +16,7 @@ fs.writeFileSync('.github/.cienv', `TX_IS_PRERELEASE=${isPreRelease}\n`);
 //Copy static files
 console.log('Starting txAdmin Prod Builder');
 copyStaticFiles('./dist/', txVersion, 'publish');
+await buildResource('./dist/', licenseBanner(undefined, true));
 //yarn.installed Needs to be older than the package.json
 fs.writeFileSync('./dist/.yarn.installed', '');
 fs.writeFileSync('./dist/package.json', '{"type":"commonjs"}');
@@ -28,7 +30,7 @@ try {
         bundle: true,
         outfile: './dist/core/index.js',
         platform: 'node',
-        target: 'node16',
+        target: 'node22',
         format: 'cjs', //typescript builds to esm and esbuild converts it to cjs
         minifyWhitespace: true,
         charset: 'utf8',

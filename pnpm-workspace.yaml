@@ -1,6 +1,7 @@
 packages:
   - core
   - panel
+  - resource_ts
   - shared
   - client
 

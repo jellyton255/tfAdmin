@@ -10,6 +10,7 @@ if not TX_SERVER_MODE then return end
 local ostime = os.time
 local tonumber = tonumber
 local loggerBuffer = {}
+local resourceName = GetCurrentResourceName()
 
 
 --- function logger
@@ -129,4 +130,7 @@ local function logChatMessage(src, author, text)
     logger(src, 'ChatMessage', logData)
 end
 RegisterNetEvent('chatMessage', logChatMessage)
-AddEventHandler('txsv:logger:addChatMessage', logChatMessage)
+AddEventHandler('txsv:logger:addChatMessage', function(src, author, text)
+    if GetInvokingResource() ~= resourceName then return end
+    logChatMessage(src, author, text)
+end)
