@@ -365,7 +365,7 @@ export default function QuickSearchDialog() {
     const [isOpen, setIsOpen] = useAtom(quickSearchOpenAtom);
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
-            <DialogContent className="ef-type top-[12%] flex max-h-[min(40rem,84vh)] max-w-[min(60rem,calc(100vw-2rem))] translate-y-0 flex-col gap-0 overflow-hidden rounded-xl border-foreground/15 bg-card p-0 font-sans shadow-[0_30px_80px_-10px_rgb(0_0_0/0.85)] data-[state=open]:slide-in-from-top-[10%] data-[state=closed]:slide-out-to-top-[10%] [&>button:last-child]:hidden">
+            <DialogContent className="top-[12%] flex max-h-[min(40rem,84vh)] max-w-[min(60rem,calc(100vw-2rem))] translate-y-0 flex-col gap-0 overflow-hidden rounded-xl border-foreground/15 bg-card p-0 font-sans shadow-[0_30px_80px_-10px_rgb(0_0_0/0.85)] data-[state=open]:slide-in-from-top-[10%] data-[state=closed]:slide-out-to-top-[10%] [&>button:last-child]:hidden">
                 <DialogTitle className="sr-only">Quick Search</DialogTitle>
                 <QuickSearchBody close={() => setIsOpen(false)} />
             </DialogContent>

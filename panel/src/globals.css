@@ -100,8 +100,8 @@
         --ring: 240 10% 3.9%;
         --radius: 0.5rem;
 
-        --tx-font-sans: "Inter Variable";
-        --tx-font-mono: "JetBrains Mono Variable";
+        --tx-font-sans: "Geist Variable";
+        --tx-font-mono: "Geist Mono Variable";
     }
 
     :root {
@@ -129,8 +129,8 @@
         --muted: 224 5.4% 85.5%;
         --muted-foreground: 224 4.7% 25.1%;
 
-        /* Used for accents such as hover effects on <DropdownMenuItem>, <SelectItem>...etc */
-        --accent: 341 92.3% 49%;
+        /* Highlight ink for links, names and badges (Everfall sky, as in ef_administration) */
+        --accent: 201 96% 32%;
         --accent-foreground: 0 0% 100%;
 
         /* Default border color */
@@ -162,8 +162,8 @@
         --info-inline: 194.8 83% 37%;
 
         /* Other stuff - common for dark an light themes */
-        --tx-font-sans: "Inter Variable";
-        --tx-font-mono: "JetBrains Mono Variable";
+        --tx-font-sans: "Geist Variable";
+        --tx-font-mono: "Geist Mono Variable";
         --radius: 0.5rem;
     }
 
@@ -189,47 +189,47 @@
         --ring: 240 4.9% 83.9%;
 
         /* Other stuff */
-        --tx-font-sans: "Inter Variable";
-        --tx-font-mono: "JetBrains Mono Variable";
+        --tx-font-sans: "Geist Variable";
+        --tx-font-mono: "Geist Mono Variable";
     }
 
     .dark {
-        /* Default background color of <body />...etc */
-        --background: 224 5.7% 10.4%;
-        --foreground: 224 6.7% 97.1%;
+        /* Graphite surfaces from ef_administration: page, card, then raised and border steps */
+        --background: 220 6% 9%;
+        --foreground: 0 0% 98%;
 
         /* Background color for <Card /> */
-        --card: 224 5.6% 14.1%;
-        --card-foreground: 224 6.7% 97.1%;
+        --card: 220 6% 13%;
+        --card-foreground: 0 0% 98%;
 
         /* Background color for popovers such as <DropdownMenu />, <HoverCard />, <Popover /> */
-        --popover: 224 5.7% 10.4%;
-        --popover-foreground: 224 6.7% 97.1%;
+        --popover: 220 6% 13%;
+        --popover-foreground: 0 0% 98%;
 
         /* Primary colors for <Button /> */
-        --primary: 224 6.7% 97.1%;
-        --primary-foreground: 224 7.1% 11%;
+        --primary: 0 0% 89.8%;
+        --primary-foreground: 220 6% 10%;
 
-        /* Secondary colors for <Button /> */
-        --secondary: 224 5.3% 26.1%;
-        --secondary-foreground: 224 6.7% 97.1%;
+        /* Secondary colors for <Button /> and menu hover rows */
+        --secondary: 220 5% 19%;
+        --secondary-foreground: 0 0% 98%;
 
         /* Muted backgrounds such as <TabsList />, <Skeleton /> and <Switch /> */
-        --muted: 224 5% 15.7%;
-        --muted-foreground: 224 4.9% 72%;
+        --muted: 220 5% 16%;
+        --muted-foreground: 0 0% 63.1%;
 
-        /* Used for accents such as hover effects on <DropdownMenuItem>, <SelectItem>...etc */
-        --accent: 341 92.3% 49%;
-        --accent-foreground: 0 0% 100%;
+        /* Highlight ink for links, names and badges (Everfall sky, as in ef_administration) */
+        --accent: 199 95% 74%;
+        --accent-foreground: 220 6% 10%;
 
         /* Default border color */
-        --border: 224 5.6% 21.2%;
+        --border: 220 5% 23%;
 
         /* Border color for inputs such as <Input />, <Select />, <Textarea /> */
-        --input: 224 5.3% 26.1%;
+        --input: 220 6% 27%;
 
         /* Used for focus ring */
-        --ring: 224 6.7% 97.1%;
+        --ring: 0 0% 89.8%;
 
         /* Semantic colors used for button variants and maybe more */
         /* hint generated with the 950 variant via https://uicolors.app/create*/
@@ -349,12 +349,6 @@
     /* .dark .pattern-dots:hover {
         background-size: 21px 21px;
     } */
-}
-
-/* Everfall: surfaces that match ef_administration use its Geist type */
-.ef-type {
-    --tx-font-sans: "Geist Variable";
-    --tx-font-mono: "Geist Mono Variable";
 }
 
 /* v3 preflight gave buttons a pointer cursor and left the browser table cell padding */

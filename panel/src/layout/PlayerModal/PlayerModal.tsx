@@ -153,7 +153,7 @@ export default function PlayerModal() {
 
     return (
         <Dialog open={isModalOpen} onOpenChange={handleOpenClose}>
-            <DialogContent className="ef-type flex h-full max-h-full max-w-[min(1380px,100vw)] flex-col gap-0 overflow-hidden p-0 font-sans sm:h-[min(56rem,calc(100vh-2rem))] sm:max-w-[min(1380px,calc(100vw-2rem))]">
+            <DialogContent className="flex h-full max-h-full max-w-[min(1380px,100vw)] flex-col gap-0 overflow-hidden p-0 font-sans sm:h-[min(56rem,calc(100vh-2rem))] sm:max-w-[min(1380px,calc(100vw-2rem))]">
                 {modalData && playerRef ? (
                     <PlayerWindow
                         playerRef={playerRef}

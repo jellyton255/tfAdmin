@@ -43,7 +43,7 @@ export default function LiveConsoleHeader(popoverProps: Omit<LiveConsoleOptionsP
                         {/* FIXME:NEXT:UPDATE remove */}
                         <DynamicNewBadge featName="liveConsoleOptions" size="md" />
                         <PopoverTrigger asChild>
-                            <button className="p-2 hover:bg-accent rounded-md">
+                            <button className="p-2 hover:bg-secondary rounded-md">
                                 <Settings className="w-4 h-4" />
                             </button>
                         </PopoverTrigger>
