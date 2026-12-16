@@ -5,6 +5,7 @@ import { newestNote } from '@lib/notes';
 import { embedder } from '../discordHelpers';
 import { findPlayersByIdentifier } from '@lib/player/playerFinder';
 import { txEnv } from '@core/globalData';
+import { readBuildStamp, shortBuildLabel } from '@lib/stagedBuild';
 import humanizeDuration from 'humanize-duration';
 import consoleFactory from '@lib/console';
 import { msToShortishDuration } from '@lib/misc';
@@ -12,9 +13,11 @@ const console = consoleFactory(modulename);
 
 
 //Consts
+const runningBuild = readBuildStamp(txEnv.txaPath);
+const tfLabel = runningBuild ? shortBuildLabel(runningBuild) : `v${txEnv.txaVersion}`;
 const footer = {
-    iconURL: 'https://cdn.discordapp.com/emojis/1062339910654246964.webp?size=96&quality=lossless',
-    text: `txAdmin ${txEnv.txaVersion}`,
+    iconURL: 'https://everfall.net/icon.png',
+    text: `tfAdmin ${tfLabel}`,
 }
 
 

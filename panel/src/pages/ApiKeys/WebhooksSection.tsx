@@ -165,7 +165,7 @@ export default function WebhooksSection({ canManage }: { canManage: boolean }) {
             } else {
                 txToast.warning({
                     title: 'Not delivered yet',
-                    msg: `${resp.data.delivery.error ?? 'No response'}. ${resp.data.delivery.status === 'pending' ? 'txAdmin will retry with backoff.' : ''}`,
+                    msg: `${resp.data.delivery.error ?? 'No response'}. ${resp.data.delivery.status === 'pending' ? 'tfAdmin will retry with backoff.' : ''}`,
                 });
             }
             swr.mutate();

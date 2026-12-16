@@ -44,7 +44,7 @@ export default function DiagnosticsPage() {
                     {/* Runtime Card */}
                     <Card>
                         <CardHeader>
-                            <CardTitle>txAdmin Runtime</CardTitle>
+                            <CardTitle>tfAdmin Runtime</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
                             {Object.entries(swr.data.runtime).map(([key, value]) => (

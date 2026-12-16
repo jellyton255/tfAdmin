@@ -22,6 +22,11 @@ export const readBuildStamp = (dir: string): TfadminBuild | undefined => {
 
 export const readBuildCommit = (dir: string) => readBuildStamp(dir)?.commit;
 
+/**
+ * Short label for a tfAdmin build, e.g. `r214`, or the commit for builds from before build numbers.
+ */
+export const shortBuildLabel = ({ build, commit }: TfadminBuild) => build ? `r${build}` : commit;
+
 export const formatBuild = ({ build, commit }: TfadminBuild) => build ? `r${build} (${commit})` : commit;
 
 

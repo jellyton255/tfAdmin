@@ -350,7 +350,7 @@ export default function AccountDialog() {
             <DialogContent className="sm:max-w-lg" tabIndex={undefined}>
                 <DialogHeader>
                     <DialogTitle className="text-2xl font-bold">
-                        {authData.isTempPassword ? 'Welcome to txAdmin!' : `Your Account - ${authData.name}`}
+                        {authData.isTempPassword ? 'Welcome to tfAdmin!' : `Your Account - ${authData.name}`}
                     </DialogTitle>
                 </DialogHeader>
                 <Tabs

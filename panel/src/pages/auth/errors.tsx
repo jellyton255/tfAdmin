@@ -70,7 +70,7 @@ export function AuthError({ error }: AuthErrorProps) {
         const fivemName = error.errorContext?.name ?? 'unknown';
         titleNode = `The Cfx.re account '${fivemName}' is not an admin.`;
         bodyNode = <ErrorText>
-            The account above with identifier <InlineCode>{fivemId}</InlineCode> is not assigned to any account registered on txAdmin. <br />
+            The account above with identifier <InlineCode>{fivemId}</InlineCode> is not assigned to any account registered on tfAdmin. <br />
             You can also try to login using your username and backup password.
         </ErrorText>
     } else {
@@ -126,12 +126,12 @@ export const processFetchError = (error: any) => {
     } else if (error.message?.startsWith('NetworkError')) {
         return {
             errorTitle: 'Network Error',
-            errorMessage: 'If you closed txAdmin, please restart it and try again.',
+            errorMessage: 'If you closed tfAdmin, please restart it and try again.',
         };
     } else if(error.message?.startsWith('AbortSignal.timeout')) {
         return {
             errorTitle: 'Browser Outdated',
-            errorMessage: 'The version of this browser is too old to use txAdmin. Please download a new version of Edge, Chrome, Firefox, etc. and try again.',
+            errorMessage: 'The version of this browser is too old to use tfAdmin. Please download a new version of Edge, Chrome, Firefox, etc. and try again.',
         };
     } else {
         return {

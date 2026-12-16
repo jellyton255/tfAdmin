@@ -118,7 +118,7 @@ export default function ConfigCardGeneral({ cardCtx, pageCtx }: SettingsCardProp
                     disabled={pageCtx.isReadOnly}
                 />
                 <SettingItemDesc>
-                    A <strong>short</strong> server name to be used in the txAdmin interface and Server/Discord messages. <br />
+                    A <strong>short</strong> server name to be used in the tfAdmin interface and Server/Discord messages. <br />
                     The name must be between 1 and 18 characters.
                 </SettingItemDesc>
             </SettingItem>

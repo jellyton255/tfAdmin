@@ -190,7 +190,7 @@ export default function ConfigCardWhitelist({ cardCtx, pageCtx }: SettingsCardPr
                         value="approvedLicense"
                         title="Approved License"
                         desc={(<>
-                            The player <InlineCode>license:</InlineCode> identifier must be whitelisted by a txAdmin administrator. This can be done through the <TxAnchor href="/allowlist">Whitelist page</TxAnchor>, or the <InlineCode>/whitelist</InlineCode> Discord bot command.
+                            The player <InlineCode>license:</InlineCode> identifier must be whitelisted by a tfAdmin administrator. This can be done through the <TxAnchor href="/allowlist">Whitelist page</TxAnchor>, or the <InlineCode>/whitelist</InlineCode> Discord bot command.
                         </>)}
                     />
                     <BigRadioItem

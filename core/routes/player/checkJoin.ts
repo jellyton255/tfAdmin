@@ -26,7 +26,7 @@ const rejectMessageTemplate = (title: string, content: string) => {
     <div style="
         background-color: rgba(30, 30, 30, 0.5);
         padding: 20px;
-        border: solid 1.5px #80282B;
+        border: solid 1.5px #3A3C42;
         border-radius: 8px;
         margin-top: 25px;
         position: relative;
@@ -36,7 +36,7 @@ const rejectMessageTemplate = (title: string, content: string) => {
         <p style="font-size: 1.25rem; padding: 0px">
             ${content}
         </p>
-        <img src="https://forum-cfx-re.akamaized.net/original/5X/2/d/a/6/2da664a84eecb2609d72cf9bb17466d30b53e717.svg" style="
+        <img src="https://everfall.net/brand/everfall-mark-light.svg" style="
             width: 28px;    
             position: absolute;
             right: -0.5px;

@@ -2,6 +2,7 @@ const modulename = 'DiscordBot:cmd:status';
 import humanizeDuration from 'humanize-duration';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, ChatInputCommandInteraction, ColorResolvable, EmbedBuilder } from 'discord.js';
 import { txEnv } from '@core/globalData';
+import { readBuildStamp, shortBuildLabel } from '@lib/stagedBuild';
 import { cloneDeep } from 'lodash-es';
 import { embedder, ensurePermission, isValidButtonEmoji, isValidEmbedUrl, logDiscordAdminAction } from '../discordHelpers';
 import consoleFactory from '@lib/console';
@@ -155,9 +156,11 @@ export const generateStatusMessage = (
         embed = new EmbedBuilder(processedEmbedData);
         embed.setColor(placeholders.statusColor as ColorResolvable);
         embed.setTimestamp();
+        const runningBuild = readBuildStamp(txEnv.txaPath);
+        const tfLabel = runningBuild ? shortBuildLabel(runningBuild) : `v${txEnv.txaVersion}`;
         embed.setFooter({
-            iconURL: 'https://cdn.discordapp.com/emojis/1062339910654246964.webp?size=96&quality=lossless',
-            text: `txAdmin ${txEnv.txaVersion} • Updated every minute`,
+            iconURL: 'https://everfall.net/icon.png',
+            text: `tfAdmin ${tfLabel} • Updated every minute`,
 
         });
     } catch (error) {
