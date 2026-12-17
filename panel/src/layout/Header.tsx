@@ -25,11 +25,11 @@ function ServerTitle() {
     const serverName = useAtomValue(serverNameAtom);
 
     return (
-        <div className="flex justify-start">
-            <h1 className="line-clamp-1 text-base break-all">
+        <div className="flex min-w-0 justify-start">
+            <h1 className="truncate text-base">
                 {serverName}
             </h1>
-            <span>
+            <span className="shrink-0">
                 :&nbsp;
                 <span className="font-mono" title="players connected">{playerCount}</span>
             </span>
@@ -41,7 +41,7 @@ function ServerTitle() {
 type NavButtonProps = {
     className?: string;
 };
-const navButtonClasses = `h-11 w-11 sm:h-10 sm:min-w-max sm:px-2 lg:px-3
+const navButtonClasses = `h-11 w-11 md:h-10 md:min-w-max md:px-2 lg:px-3
     flex justify-center items-center gap-2
     rounded-md border text-sm text-muted-foreground transition-colors
     hover:bg-muted hover:text-foreground hover:border-input
@@ -59,7 +59,7 @@ function ButtonQuickSearch({ className }: NavButtonProps) {
             className={cn(
                 'flex h-11 w-11 items-center justify-center gap-2.5 rounded-lg border text-sm text-muted-foreground transition-colors',
                 // the desktop nav fills the header between lg and 2xl, so the field folds to its icon there
-                'sm:h-10 sm:w-48 sm:justify-start sm:pl-3 sm:pr-2 lg:w-10 lg:justify-center lg:px-0 2xl:w-52 2xl:justify-start 2xl:pl-3 2xl:pr-2 3xl:w-96',
+                'md:h-10 md:w-48 md:justify-start md:pl-3 md:pr-2 lg:w-10 lg:justify-center lg:px-0 2xl:w-52 2xl:justify-start 2xl:pl-3 2xl:pr-2 3xl:w-96',
                 'bg-background shadow-[inset_0_1px_2px_rgb(0_0_0/0.45)] hover:border-foreground/25 hover:text-foreground',
                 'ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                 className,
@@ -67,10 +67,10 @@ function ButtonQuickSearch({ className }: NavButtonProps) {
             title={`Search (${quickSearchKeys.join(' ')})`}
             onClick={() => setQuickSearchOpen(true)}
         >
-            <PiMagnifyingGlass className="h-6 w-6 shrink-0 sm:h-4 sm:w-4" />
-            <span className="hidden truncate sm:inline lg:hidden 2xl:inline 3xl:hidden">Search</span>
+            <PiMagnifyingGlass className="h-6 w-6 shrink-0 md:h-4 md:w-4" />
+            <span className="hidden truncate md:inline lg:hidden 2xl:inline 3xl:hidden">Search</span>
             <span className="hidden truncate 3xl:inline">Search players, actions and pages</span>
-            <span className="ml-auto hidden shrink-0 gap-1 sm:flex lg:hidden 2xl:flex">
+            <span className="ml-auto hidden shrink-0 gap-1 md:flex lg:hidden 2xl:flex">
                 {quickSearchKeys.map((key) => (
                     <kbd key={key} className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-b-2 bg-muted px-1 font-sans text-[0.6875rem] font-semibold text-muted-foreground">
                         {key}
@@ -86,14 +86,14 @@ function ButtonReloadUpdate({ className }: NavButtonProps) {
     if (!panelOutdated) return null;
     return (
         <button
-            className={cn(navButtonClasses, 'group relative text-foreground sm:gap-2.5 sm:pl-3 sm:pr-1.5 lg:pl-3 lg:pr-1.5', className)}
+            className={cn(navButtonClasses, 'group relative text-foreground md:gap-2.5 md:pl-3 md:pr-1.5 lg:pl-3 lg:pr-1.5', className)}
             title="tfAdmin was updated. Reload to load the new version."
             onClick={() => window.location.reload()}
         >
-            <span className="absolute right-2 top-2 size-2 rounded-full bg-success ring-2 ring-card sm:static sm:ring-0" />
-            <RotateCwIcon className="h-6 w-6 sm:hidden" />
-            <span className="hidden sm:inline">Update Ready</span>
-            <span className="hidden sm:inline-flex h-7 items-center gap-1.5 rounded bg-primary px-2.5 text-xs font-medium text-primary-foreground transition-colors group-hover:bg-primary/90">
+            <span className="absolute right-2 top-2 size-2 rounded-full bg-success ring-2 ring-card md:static md:ring-0" />
+            <RotateCwIcon className="h-6 w-6 md:hidden" />
+            <span className="hidden md:inline">Update Ready</span>
+            <span className="hidden md:inline-flex h-7 items-center gap-1.5 rounded bg-primary px-2.5 text-xs font-medium text-primary-foreground transition-colors group-hover:bg-primary/90">
                 <RotateCwIcon className="size-3.5 transition-transform duration-300 group-hover:rotate-180" />
                 Reload
             </span>
@@ -109,8 +109,8 @@ function ButtonToggleServerSheet({ className }: NavButtonProps) {
             title="Server Menu"
             onClick={() => setIsSheetOpen(true)}
         >
-            <Monitor className="h-6 w-6 sm:h-5 sm:w-5" />
-            <div className="hidden sm:flex flex-row min-w-max align-middle">
+            <Monitor className="h-6 w-6 md:h-5 md:w-5" />
+            <div className="hidden md:flex flex-row min-w-max align-middle">
                 Server
             </div>
         </button>
@@ -125,8 +125,8 @@ function ButtonToggleGlobalMenu({ className }: NavButtonProps) {
             title="Global Menu"
             onClick={() => setIsSheetOpen(true)}
         >
-            <Menu className="h-6 w-6 sm:h-5 sm:w-5" />
-            <div className="hidden sm:flex flex-row min-w-max">
+            <Menu className="h-6 w-6 md:h-5 md:w-5" />
+            <div className="hidden md:flex flex-row min-w-max">
                 Menu
             </div>
         </button>
@@ -143,8 +143,8 @@ function ButtonTogglePlayerlistSheet({ className }: NavButtonProps) {
             title="Global Menu"
             onClick={() => setIsSheetOpen(true)}
         >
-            <PersonStanding className="h-6 w-6 sm:h-5 sm:w-5" />
-            <div className="hidden sm:flex flex-row min-w-max">
+            <PersonStanding className="h-6 w-6 md:h-5 md:w-5" />
+            <div className="hidden md:flex flex-row min-w-max">
                 Players
                 <span className="hidden lg:inline-block font-mono">: {playerCount}</span>
             </div>
@@ -219,7 +219,7 @@ export function Header() {
         <header className="sticky top-0 z-20 flex flex-col items-center justify-center
             border-b bg-card text-card-foreground border-card-background shadow-lg md:shadow-xs">
             <div className="h-14 lg:px-3 px-2 w-full max-w-[1920px] flex flex-row justify-between transition-all">
-                <div className="flex flex-row items-center grow gap-5 mr-5">
+                <div className="flex min-w-0 flex-row items-center grow gap-3 sm:gap-5 mr-3 sm:mr-5">
                     <div className="w-sidebar hidden xl:flex justify-center">
                         <NavLink href="/">
                             <EverfallLogo className="h-6 w-auto" />
@@ -229,7 +229,7 @@ export function Header() {
                         <EverfallMark className="w-9 lg:w-11 h-auto text-foreground" />
                     </NavLink>
 
-                    <div className="lg:hidden">
+                    <div className="min-w-0 lg:hidden">
                         <ServerTitle />
                     </div>
                     <nav className="hidden lg:block grow">
@@ -237,7 +237,7 @@ export function Header() {
                     </nav>
                 </div>
 
-                <div className="flex flex-row items-center gap-2 sm:gap-3">
+                <div className="flex shrink-0 flex-row items-center gap-2 md:gap-3">
                     <ButtonReloadUpdate />
                     <ButtonQuickSearch />
                     <ButtonToggleServerSheet className="lg:hidden" />
