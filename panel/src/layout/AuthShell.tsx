@@ -8,6 +8,7 @@ import { EverfallLogo } from "@/components/Logos";
 import { useThemedImage } from "@/hooks/theme";
 import { AuthError } from "@/pages/auth/errors";
 import VersionLine from "@/components/VersionLine";
+import { EnvChip } from "@/components/EnvChip";
 
 function AuthContentWrapper({ children }: { children: React.ReactNode }) {
     return (
@@ -32,6 +33,7 @@ export default function AuthShell() {
                 ) : (
                     <EverfallLogo className="w-48 xs:w-64 h-auto mx-auto" />
                 )}
+                <div className="mt-3 flex justify-center empty:hidden"><EnvChip /></div>
 
                 <Card className="min-h-80 mt-4 xs:mt-8 mb-4 flex items-center justify-center bg-card/40 rounded-none xs:rounded-lg">
                     <Switch>

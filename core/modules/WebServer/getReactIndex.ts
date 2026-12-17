@@ -26,6 +26,9 @@ const console = consoleFactory(modulename);
 //Consts
 //The monitor is only replaced while the process is down
 const runningBuild = readBuildStamp(txEnv.txaPath) ?? null;
+//run.sh names the server (main, staging, dev2) for Sentry; the panel tints the non-production ones
+const tfEnvName = process.env.TFADMIN_SENTRY_ENVIRONMENT?.trim();
+const tfEnv = tfEnvName === 'staging' || tfEnvName === 'dev2' ? tfEnvName : null;
 
 //Cache the index.html file unless in dev mode
 let htmlFile: string;
@@ -125,6 +128,7 @@ export default async function getReactIndex(ctx: CtxWithVars | AuthedCtx) {
         txaVersion: txEnv.txaVersion,
         txaOutdated: txCore.updateChecker.txaUpdateData,
         tfaBuild: runningBuild,
+        tfEnv,
         scheduleTimezone: txConfig.restarter.timeZone,
         isWindows: txEnv.isWindows,
         isWebInterface: ctx.txVars.isWebInterface,
@@ -191,6 +195,7 @@ export default async function getReactIndex(ctx: CtxWithVars | AuthedCtx) {
             }
         }
     }
+    if (tfEnv) htmlClasses += ` env-${tfEnv}`;
     replacers.htmlClasses = escapeHtmlAttribute(htmlClasses);
 
     //Replace

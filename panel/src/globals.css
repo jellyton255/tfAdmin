@@ -362,3 +362,8 @@
         cursor: pointer;
     }
 }
+
+/* Everfall environment colours, from each server's VS Code workspace. Main has none. */
+.env-staging { --env: #c2410c; --env-hi: #ea580c; }
+.env-dev2 { --env: #835699; --env-hi: #9c72b0; }
+

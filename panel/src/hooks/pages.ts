@@ -34,7 +34,8 @@ export const pageErrorStatusAtom = atom(false);
 /**
  * Page title management
  */
-const DEFAULT_TITLE = 'tfAdmin';
+const envPrefix = { staging: 'Staging · ', dev2: 'Dev2 · ' }[window.txConsts.tfEnv ?? ''] ?? '';
+const DEFAULT_TITLE = `${envPrefix}tfAdmin`;
 const faviconEl = document.getElementById('favicon') as HTMLLinkElement;
 const pageTitleAtom = atom(DEFAULT_TITLE);
 
@@ -69,6 +70,6 @@ export const pageTitleWatcher: ReturnType<typeof atomEffect> = atomEffect((get, 
         } else {
             faviconEl.href = faviconOffline;
         }
-        document.title = `(${playerCount}) ${globalStatus.server.name} · ${pageTitle}`;
+        document.title = `${envPrefix}(${playerCount}) ${globalStatus.server.name} · ${pageTitle}`;
     }
 });

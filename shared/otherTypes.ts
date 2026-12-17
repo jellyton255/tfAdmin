@@ -33,6 +33,11 @@ export type ThemeType = {
 };
 
 
+/**
+ * The non-production server this tfAdmin runs on, which tints the panel. Main is null.
+ */
+export type TfEnv = 'staging' | 'dev2';
+
 export type InjectedTxConsts = {
     //Env
     fxsVersion: string;
@@ -40,6 +45,7 @@ export type InjectedTxConsts = {
     txaVersion: string;
     txaOutdated: UpdateDataType,
     tfaBuild: TfadminBuild | null;
+    tfEnv: TfEnv | null;
 
     scheduleTimezone: string;
     isWindows: boolean;

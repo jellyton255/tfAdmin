@@ -16,6 +16,7 @@ import { serverNameAtom } from "@/hooks/status";
 import { playerCountAtom } from "@/hooks/playerlist";
 import { quickSearchOpenAtom, useAccountModal } from "@/hooks/dialogs";
 import { EverfallLogo, EverfallMark } from "@/components/Logos";
+import { EnvChip } from "@/components/EnvChip";
 import { NavLink } from "@/components/MainPageLink";
 import { panelOutdatedAtom } from "@/hooks/connection";
 
@@ -218,16 +219,19 @@ export function Header() {
     return (
         <header className="sticky top-0 z-20 flex flex-col items-center justify-center
             border-b bg-card text-card-foreground border-card-background shadow-lg md:shadow-xs">
+            {window.txConsts.tfEnv && <div className="absolute inset-x-0 top-0 h-[3px] bg-(--env-hi)" />}
             <div className="h-14 lg:px-3 px-2 w-full max-w-[1920px] flex flex-row justify-between transition-all">
                 <div className="flex min-w-0 flex-row items-center grow gap-3 sm:gap-5 mr-3 sm:mr-5">
-                    <div className="w-sidebar hidden xl:flex justify-center">
+                    <div className="w-sidebar hidden xl:flex items-center justify-center gap-3">
                         <NavLink href="/">
                             <EverfallLogo className="h-6 w-auto" />
                         </NavLink>
+                        <EnvChip />
                     </div>
                     <NavLink href="/" className="hidden sm:max-xl:block">
                         <EverfallMark className="w-9 lg:w-11 h-auto text-foreground" />
                     </NavLink>
+                    <EnvChip className="hidden sm:max-xl:block" />
 
                     <div className="min-w-0 lg:hidden">
                         <ServerTitle />
