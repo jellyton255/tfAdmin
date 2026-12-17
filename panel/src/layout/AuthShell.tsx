@@ -12,7 +12,7 @@ import { EnvChip } from "@/components/EnvChip";
 
 function AuthContentWrapper({ children }: { children: React.ReactNode }) {
     return (
-        <div className="text-center">
+        <div className="min-h-80 flex items-center justify-center text-center">
             {children}
         </div>
     );
@@ -35,7 +35,7 @@ export default function AuthShell() {
                 )}
                 <div className="mt-3 flex justify-center empty:hidden"><EnvChip /></div>
 
-                <Card className="min-h-80 mt-4 xs:mt-8 mb-4 flex items-center justify-center bg-card/40 rounded-none xs:rounded-lg">
+                <Card className="mt-4 xs:mt-8 mb-4 flex items-center justify-center bg-card/40 rounded-none xs:rounded-lg">
                     <Switch>
                         <Route path="/login">
                             <Login />
