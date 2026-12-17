@@ -8,4 +8,7 @@ if { git var GIT_AUTHOR_IDENT; git var GIT_COMMITTER_IDENT; } | grep -qiE 'claud
   exit 1
 fi
 
+# The host-wide Everfall commit format (one line, <type>(<scope>): or hidden:), on servers that have it.
+if [ -x /etc/everfall-git-hooks/commit-msg ]; then /etc/everfall-git-hooks/commit-msg "$1" || exit 1; fi
+
 pnpm exec commitlint --edit "$1"
