@@ -115,7 +115,7 @@ function CharacterDetail({ citizenId, part }: { citizenId: string; part: 'vehicl
 function CharacterRecord({ character }: { character: PlayerCharacter }) {
     const [view, setView] = useState<CharacterView>('vehicles');
     const [action, setAction] = useState<OpenCharacterAction | null>(null);
-    const { can } = useEverfallPermissions();
+    const { can, has } = useEverfallPermissions();
     const { citizenId } = character;
     const canEditProgression = view === 'progression' && can('EditCharacterProgression');
 
@@ -136,7 +136,7 @@ function CharacterRecord({ character }: { character: PlayerCharacter }) {
                         ].filter(Boolean).join(' · ')}
                     </div>
                 </div>
-                <CharacterActionsMenu character={character} can={can} onSelect={setAction} />
+                <CharacterActionsMenu character={character} can={can} has={has} onSelect={setAction} />
             </div>
 
             <StatStrip stats={[

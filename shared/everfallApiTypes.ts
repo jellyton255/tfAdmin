@@ -51,6 +51,8 @@ export type EverfallCharacterSection = {
 /** Answer of `character.wallet`: the cards in every wallet an online character carries. */
 export type EverfallCharacterWallet = {
     cards: {
+        /** The inventory slot of the wallet that holds the card. */
+        walletSlot: number;
         slot: number;
         item: string;
         kind: string;
@@ -58,6 +60,19 @@ export type EverfallCharacterWallet = {
         status: string;
         issuedAt?: number;
         expiresAt?: number;
+    }[];
+};
+
+/** Answer of `character.inventory`: every item the character carries, with its metadata. */
+export type EverfallCharacterInventory = {
+    online: boolean;
+    items: {
+        slot: number;
+        name: string;
+        label: string;
+        count: number;
+        /** An empty table arrives as an array. */
+        metadata: Record<string, unknown> | unknown[];
     }[];
 };
 

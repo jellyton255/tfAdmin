@@ -19,7 +19,12 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { PlayerCharacter, PlayerCharacterDetailResp } from "@shared/playerApiTypes";
-import type { EverfallCharacterActionResult, EverfallCharacterSection } from "@shared/everfallApiTypes";
+import type {
+    EverfallCharacterActionResult,
+    EverfallCharacterInventory,
+    EverfallCharacterSection,
+    EverfallCharacterWallet,
+} from "@shared/everfallApiTypes";
 
 
 /*
@@ -30,10 +35,10 @@ import type { EverfallCharacterActionResult, EverfallCharacterSection } from "@s
 
 type MenuKind =
     | 'setMoney' | 'setGroupGrade' | 'updateGroup' | 'editIdentity'
-    | 'giveItem' | 'removeItem'
-    | 'giveVehicle' | 'editVehicle' | 'transferVehicle' | 'bulkVehicles'
+    | 'giveItem' | 'removeItem' | 'editItemMetadata' | 'voidWalletCard'
+    | 'giveVehicle' | 'editVehicle' | 'setVehiclePlate' | 'transferVehicle' | 'bulkVehicles'
     | 'editState' | 'revive' | 'clothingMenu' | 'characterMenu'
-    | 'editMetadata' | 'repairSlot' | 'deleteCharacter';
+    | 'editMetadata' | 'repairSlot' | 'repairAccount' | 'deleteCharacter';
 
 /** An open action dialog. Progression edits open from a row of the Progression section. */
 export type OpenCharacterAction =
@@ -45,6 +50,8 @@ type MenuEntry = {
     label: string;
     permission: string;
     when?: (character: PlayerCharacter) => boolean;
+    /** An ef_administration operation the entry needs beyond character.action; older servers lack it. */
+    operation?: string;
 };
 
 // ef_administration's permission for each kind (permissionByKind in sv_ticket_character_actions.lua).
@@ -58,10 +65,19 @@ const menuGroups: MenuEntry[][] = [
     [
         { kind: 'giveItem', label: 'Give Item', permission: 'EditCharacterInventory' },
         { kind: 'removeItem', label: 'Remove Item', permission: 'EditCharacterInventory' },
+        { kind: 'editItemMetadata', label: 'Edit Item Metadata', permission: 'EditCharacterInventory', operation: 'character.inventory' },
+        {
+            kind: 'voidWalletCard',
+            label: 'Void Wallet Card',
+            permission: 'EditCharacterInventory',
+            when: (character) => character.online,
+            operation: 'character.voidWalletCard',
+        },
     ],
     [
         { kind: 'giveVehicle', label: 'Give Vehicle', permission: 'EditCharacterVehicles' },
         { kind: 'editVehicle', label: 'Edit Vehicle', permission: 'EditCharacterVehicles' },
+        { kind: 'setVehiclePlate', label: 'Change Plate', permission: 'EditCharacterVehicles' },
         { kind: 'transferVehicle', label: 'Transfer Vehicle', permission: 'TransferCharacterVehicleOwnership' },
         { kind: 'bulkVehicles', label: 'Move All Vehicles', permission: 'EditCharacterVehicles' },
     ],
@@ -74,17 +90,27 @@ const menuGroups: MenuEntry[][] = [
     [
         { kind: 'editMetadata', label: 'Edit Raw Metadata', permission: 'EditCharacterRawMetadata' },
         { kind: 'repairSlot', label: 'Change Slot', permission: 'RepairCharacterSlot', when: (character) => !character.online },
+        {
+            kind: 'repairAccount',
+            label: 'Move to Another Account',
+            permission: 'RepairCharacterAccount',
+            when: (character) => !character.online,
+            operation: 'character.repairAccount',
+        },
         { kind: 'deleteCharacter', label: 'Delete Character', permission: 'DeleteCharacter' },
     ],
 ];
 
-export function CharacterActionsMenu({ character, can, onSelect }: {
+export function CharacterActionsMenu({ character, can, has, onSelect }: {
     character: PlayerCharacter;
     can: (permission: string) => boolean;
+    has: (operation: string) => boolean;
     onSelect: (action: OpenCharacterAction) => void;
 }) {
     const groups = menuGroups
-        .map((group) => group.filter((entry) => can(entry.permission) && (!entry.when || entry.when(character))))
+        .map((group) => group.filter((entry) => can(entry.permission)
+            && (!entry.when || entry.when(character))
+            && (!entry.operation || has(entry.operation))))
         .filter((group) => group.length);
     if (!groups.length) return null;
 
@@ -170,16 +196,13 @@ function useCharacterAction(citizenId: string, onDone: () => void) {
     const [pending, setPending] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    async function submit(characterAction: CharacterActionPayload, reason: string) {
+    /** Runs one character operation; character.action answers with its own message, the others with none. */
+    async function send(operation: string, payload: Record<string, unknown>, success: string) {
         setPending(true);
         setError(null);
         try {
-            const result = await everfallRequest<EverfallCharacterActionResult>('character.action', {
-                citizenId,
-                reason,
-                characterAction,
-            });
-            txToast.success(result.message);
+            const result = await everfallRequest<Partial<EverfallCharacterActionResult>>(operation, { citizenId, ...payload });
+            txToast.success(result.message ?? success);
             onDone();
             mutate((key) => isCharacterKey(key, citizenId));
         } catch (requestError) {
@@ -189,7 +212,11 @@ function useCharacterAction(citizenId: string, onDone: () => void) {
         }
     }
 
-    return { submit, pending, error, setError };
+    function submit(characterAction: CharacterActionPayload, reason: string) {
+        return send('character.action', { reason, characterAction }, 'Done.');
+    }
+
+    return { submit, send, pending, error, setError };
 }
 
 type ActionApi = ReturnType<typeof useCharacterAction>;
@@ -833,6 +860,195 @@ function RepairSlotForm({ character, action }: FormProps) {
     );
 }
 
+const plateSchema = z.string().trim().toUpperCase()
+    .regex(/^[A-Z0-9]{2,8}$/, 'Plates are 2 to 8 letters and digits.');
+
+function SetVehiclePlateForm({ character, action }: FormProps) {
+    const { vehicles, loading } = useCharacterVehicles(character.citizenId);
+    const { values, set } = useFormValues({ vehicleId: '', plate: '', reason: '' });
+    const schema = z.object({
+        vehicleId: wholeNumber('vehicle', 1, 2_147_483_647),
+        plate: plateSchema,
+        reason: reasonSchema,
+    });
+    return (
+        <ActionForm
+            title="Change Plate"
+            submitLabel="Change Plate"
+            action={action}
+            reason={values.reason}
+            onReasonChange={set('reason')}
+            onSubmit={() => submitParsed(action, schema, values, (parsed) => ({
+                kind: 'setVehiclePlate', vehicleId: parsed.vehicleId, plate: parsed.plate,
+            }))}
+        >
+            <ChoiceField
+                label="Vehicle"
+                value={values.vehicleId}
+                onValueChange={set('vehicleId')}
+                options={vehicleOptions(vehicles)}
+                placeholder={loading ? 'Loading...' : vehicles.length ? 'Choose a vehicle' : 'No vehicles'}
+            />
+            <TextField
+                label="New Plate"
+                maxLength={8}
+                className="font-mono uppercase"
+                value={values.plate}
+                onValueChange={set('plate')}
+            />
+        </ActionForm>
+    );
+}
+
+function metadataObject(metadata: Record<string, unknown> | unknown[]) {
+    return Array.isArray(metadata) ? {} : metadata;
+}
+
+const jsonObjectSchema = z.string().max(12000, 'That metadata is too large.').transform((value, context): Record<string, unknown> => {
+    try {
+        const parsed: unknown = JSON.parse(value);
+        if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) return Object.fromEntries(Object.entries(parsed));
+    } catch {
+        // Reported below with the same message as a non-object.
+    }
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'Enter the metadata as a JSON object.' });
+    return z.NEVER;
+});
+
+function EditItemMetadataForm({ character, action }: FormProps) {
+    const inventory = useEverfallQuery<EverfallCharacterInventory>('character.inventory', { citizenId: character.citizenId });
+    const items = inventory.data?.items ?? [];
+    const { values, set, setValues } = useFormValues({ slot: '', metadata: '', reason: '' });
+    const item = items.find((entry) => String(entry.slot) === values.slot);
+    function chooseItem(slot: string) {
+        const chosen = items.find((entry) => String(entry.slot) === slot);
+        if (!chosen) return;
+        setValues((current) => ({ ...current, slot, metadata: JSON.stringify(metadataObject(chosen.metadata), null, 2) }));
+    }
+    const schema = z.object({
+        slot: wholeNumber('slot', 1, 500),
+        metadata: jsonObjectSchema,
+        reason: reasonSchema,
+    });
+    const placeholder = inventory.error
+        ? 'Could not read the inventory'
+        : !inventory.data ? 'Loading...' : items.length ? 'Choose an item' : 'No items';
+    return (
+        <ActionForm
+            title="Edit Item Metadata"
+            submitLabel="Save Metadata"
+            action={action}
+            reason={values.reason}
+            onReasonChange={set('reason')}
+            onSubmit={() => submitParsed(action, schema, values, (parsed) => ({
+                kind: 'editItemMetadata',
+                name: item?.name,
+                slot: parsed.slot,
+                metadata: parsed.metadata,
+                previousMetadata: item ? metadataObject(item.metadata) : {},
+            }))}
+        >
+            <ChoiceField
+                label="Item"
+                value={values.slot}
+                onValueChange={chooseItem}
+                options={items.map((entry) => ({
+                    value: String(entry.slot),
+                    label: `Slot ${entry.slot} · ${entry.label} ×${numberFormatter.format(entry.count)}`,
+                }))}
+                placeholder={placeholder}
+            />
+            {item && (
+                <Field label="Metadata (JSON)">
+                    {(id) => (
+                        <Textarea
+                            id={id}
+                            rows={8}
+                            className="font-mono text-xs"
+                            value={values.metadata}
+                            onChange={(event) => set('metadata')(event.target.value)}
+                        />
+                    )}
+                </Field>
+            )}
+        </ActionForm>
+    );
+}
+
+function VoidWalletCardForm({ character, action }: FormProps) {
+    const wallet = useEverfallQuery<EverfallCharacterWallet>('character.wallet', { citizenId: character.citizenId });
+    const cards = wallet.data?.cards ?? [];
+    const { values, set } = useFormValues({ card: '', reason: '' });
+    const schema = z.object({
+        card: z.string().regex(/^\d+:\d+$/, 'Choose a card.'),
+        reason: reasonSchema,
+    });
+    function submit() {
+        const parsed = schema.safeParse(values);
+        if (!parsed.success) {
+            action.setError(parsed.error.issues[0]?.message ?? 'Check the form.');
+            return;
+        }
+        const [walletSlot, slot] = parsed.data.card.split(':').map(Number);
+        action.send('character.voidWalletCard', { walletSlot, slot, reason: parsed.data.reason }, 'Card voided.');
+    }
+    const placeholder = wallet.error
+        ? 'Could not read the wallet'
+        : !wallet.data ? 'Loading...' : cards.length ? 'Choose a card' : 'No cards';
+    return (
+        <ActionForm
+            title="Void Wallet Card"
+            submitLabel="Void Card"
+            destructive
+            action={action}
+            reason={values.reason}
+            onReasonChange={set('reason')}
+            onSubmit={submit}
+        >
+            <ChoiceField
+                label="Card"
+                value={values.card}
+                onValueChange={set('card')}
+                options={cards.map((card) => ({ value: `${card.walletSlot}:${card.slot}`, label: `${card.label} · ${card.status}` }))}
+                placeholder={placeholder}
+            />
+        </ActionForm>
+    );
+}
+
+function RepairAccountForm({ action }: FormProps) {
+    const { values, set } = useFormValues({ userId: '', slot: '', reason: '' });
+    const schema = z.object({
+        userId: wholeNumber('account ID', 1, 2_147_483_647),
+        slot: wholeNumber('slot', 1, 20),
+        reason: reasonSchema,
+    });
+    function submit() {
+        const parsed = schema.safeParse(values);
+        if (!parsed.success) {
+            action.setError(parsed.error.issues[0]?.message ?? 'Check the form.');
+            return;
+        }
+        action.send('character.repairAccount', parsed.data, 'Character moved.');
+    }
+    return (
+        <ActionForm
+            title="Move to Another Account"
+            submitLabel="Move Character"
+            destructive
+            action={action}
+            reason={values.reason}
+            onReasonChange={set('reason')}
+            onSubmit={submit}
+        >
+            <div className="grid grid-cols-2 gap-4">
+                <TextField label="Account ID" inputMode="numeric" value={values.userId} onValueChange={set('userId')} />
+                <TextField label="Slot (1 to 20)" inputMode="numeric" value={values.slot} onValueChange={set('slot')} />
+            </div>
+        </ActionForm>
+    );
+}
+
 function DeleteCharacterForm({ character, action }: FormProps) {
     const { values, set } = useFormValues({ confirmName: '', reason: '' });
     const schema = z.object({
@@ -1032,8 +1248,11 @@ function ActionBody({ character, open, onClose }: { character: PlayerCharacter; 
         case 'editIdentity': return <EditIdentityForm {...props} />;
         case 'giveItem': return <GiveItemForm {...props} />;
         case 'removeItem': return <RemoveItemForm {...props} />;
+        case 'editItemMetadata': return <EditItemMetadataForm {...props} />;
+        case 'voidWalletCard': return <VoidWalletCardForm {...props} />;
         case 'giveVehicle': return <GiveVehicleForm {...props} />;
         case 'editVehicle': return <EditVehicleForm {...props} />;
+        case 'setVehiclePlate': return <SetVehiclePlateForm {...props} />;
         case 'transferVehicle': return <TransferVehicleForm {...props} />;
         case 'bulkVehicles': return <BulkVehiclesForm {...props} />;
         case 'editState': return <EditStateForm {...props} />;
@@ -1042,6 +1261,7 @@ function ActionBody({ character, open, onClose }: { character: PlayerCharacter; 
         case 'characterMenu': return <PlayerActionForm {...props} kind="characterMenu" />;
         case 'editMetadata': return <EditMetadataForm {...props} />;
         case 'repairSlot': return <RepairSlotForm {...props} />;
+        case 'repairAccount': return <RepairAccountForm {...props} />;
         case 'deleteCharacter': return <DeleteCharacterForm {...props} />;
         case 'editProgression': return <EditProgressionForm {...props} adapterId={open.adapterId} row={open.row} />;
     }
