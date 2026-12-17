@@ -37,6 +37,10 @@ import WorldPage from "@/pages/World/WorldPage"; //everfall
 import BankingPage from "@/pages/Banking/BankingPage"; //everfall
 import StaffQueuesPage from "@/pages/StaffQueues/StaffQueuesPage"; //everfall
 import StaffLogPage from "@/pages/StaffLog/StaffLogPage"; //everfall
+import StaffChatPage from "@/pages/StaffChat/StaffChatPage"; //everfall
+import GameLogPage from "@/pages/GameLog/GameLogPage"; //everfall
+import CameraAuditPage from "@/pages/CameraAudit/CameraAuditPage"; //everfall
+import VehicleLookupPage from "@/pages/VehicleLookup/VehicleLookupPage"; //everfall
 
 
 export type RouteType = {
@@ -98,6 +102,26 @@ export const allRoutes: RouteType[] = [
         path: '/world',
         title: 'World',
         Page: <WorldPage />
+    },
+    {
+        path: '/staff-chat',
+        title: 'Staff Chat',
+        Page: <StaffChatPage />
+    },
+    {
+        path: '/game-log',
+        title: 'Game Log',
+        Page: <GameLogPage />
+    },
+    {
+        path: '/camera-audit',
+        title: 'Camera Audit',
+        Page: <CameraAuditPage />
+    },
+    {
+        path: '/vehicles',
+        title: 'Vehicles',
+        Page: <VehicleLookupPage />
     },
     {
         path: '/admins',

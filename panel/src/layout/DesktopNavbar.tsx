@@ -144,6 +144,18 @@ export default function DesktopNavbar() {
                             <HeaderMenuLink className="w-36 justify-start" href="/world">
                                 World
                             </HeaderMenuLink>
+                            <HeaderMenuLink className="w-36 justify-start" href="/staff-chat">
+                                Staff Chat
+                            </HeaderMenuLink>
+                            <HeaderMenuLink className="w-36 justify-start" href="/game-log">
+                                Game Log
+                            </HeaderMenuLink>
+                            <HeaderMenuLink className="w-36 justify-start" href="/camera-audit">
+                                Camera Audit
+                            </HeaderMenuLink>
+                            <HeaderMenuLink className="w-36 justify-start" href="/vehicles">
+                                Vehicles
+                            </HeaderMenuLink>
                         </NavigationMenuContent>
                     </NavigationMenuItem>
                 </NavigationMenuList>

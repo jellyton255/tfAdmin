@@ -3,7 +3,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { ServerSidebar } from "./ServerSidebar/ServerSidebar";
 import { useGlobalMenuSheet, usePlayerlistSheet, useServerSheet } from "@/hooks/sheets";
 import { MenuNavLink, NavLink } from "@/components/MainPageLink";
-import { BriefcaseIcon, ClipboardCheckIcon, ClipboardListIcon, CloudSunIcon, DoorOpenIcon, InboxIcon, LandmarkIcon, ListIcon, PackageIcon, PieChartIcon, ScrollIcon, ScrollTextIcon, SettingsIcon, ShieldCheckIcon, UserCheckIcon, UserSquare2Icon, UsersIcon, ZapIcon } from 'lucide-react';
+import { BriefcaseIcon, CarIcon, CctvIcon, MessagesSquareIcon, ClipboardCheckIcon, ClipboardListIcon, CloudSunIcon, DoorOpenIcon, InboxIcon, LandmarkIcon, ListIcon, PackageIcon, PieChartIcon, ScrollIcon, ScrollTextIcon, SettingsIcon, ShieldCheckIcon, UserCheckIcon, UserSquare2Icon, UsersIcon, ZapIcon } from 'lucide-react';
 import { PlayerlistSidebar } from "./PlayerlistSidebar/PlayerlistSidebar";
 import { useAdminPerms } from "@/hooks/auth";
 import { EverfallLogo } from "@/components/Logos";
@@ -63,6 +63,18 @@ export function GlobalMenuSheet() {
                             </MenuNavLink>
                             <MenuNavLink href="/world">
                                 <CloudSunIcon className="mr-2 h-4 w-4" />World
+                            </MenuNavLink>
+                            <MenuNavLink href="/staff-chat">
+                                <MessagesSquareIcon className="mr-2 h-4 w-4" />Staff Chat
+                            </MenuNavLink>
+                            <MenuNavLink href="/game-log">
+                                <ScrollTextIcon className="mr-2 h-4 w-4" />Game Log
+                            </MenuNavLink>
+                            <MenuNavLink href="/camera-audit">
+                                <CctvIcon className="mr-2 h-4 w-4" />Camera Audit
+                            </MenuNavLink>
+                            <MenuNavLink href="/vehicles">
+                                <CarIcon className="mr-2 h-4 w-4" />Vehicles
                             </MenuNavLink>
                             <MenuNavLink href="/admins" disabled={!hasPerm('manage.admins')}>
                                 <UserSquare2Icon className="mr-2 h-4 w-4" />Admins
