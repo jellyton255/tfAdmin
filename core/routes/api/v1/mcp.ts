@@ -22,6 +22,7 @@ import {
     banBodySchema, warnBodySchema, kickBodySchema, messageBodySchema, whitelistBodySchema, noteBodySchema, noteIdParamSchema,
     watchBodySchema, tagsBodySchema,
 } from './playerWrites';
+import { everfallParamSchema, everfallBodySchema } from './everfall';
 import {
     controlParamSchema, announceBodySchema, kickAllBodySchema, commandBodySchema, resourceParamSchema,
 } from './server';
@@ -398,6 +399,25 @@ export const MCP_TOOLS: ToolDefinition[] = [
         request: ({ identifier }) => ({ method: 'DELETE', path: `/whitelist/approvals/${enc(identifier)}` }),
     },
 
+    //Everfall (ef_administration), limited by the staff member's Everfall rank
+    {
+        name: 'tfadmin_everfall_operations',
+        title: 'List Everfall Actions',
+        description: "The staff member's Everfall rank and the ef_administration operations open to them, for tfadmin_everfall_run.",
+        scopes: ['everfall'],
+        annotations: readOnly,
+        request: () => ({ method: 'POST', path: '/everfall/staff.permissions', body: {} }),
+    },
+    {
+        name: 'tfadmin_everfall_run',
+        title: 'Run Everfall Action',
+        description: 'Run one ef_administration operation (characters, inventories, money, groups, queues, world, staff chat, game logs) as the staff member, the same as the panel does. payload is the operation input. Many operations change live game state.',
+        scopes: ['everfall'],
+        input: { ...everfallParamSchema.shape, payload: everfallBodySchema.optional() },
+        annotations: destructive,
+        request: ({ operation, payload }) => ({ method: 'POST', path: `/everfall/${enc(operation)}`, body: payload ?? {} }),
+    },
+
     //Server control and commands
     {
         name: 'tfadmin_server_announce',
@@ -575,7 +595,7 @@ const buildInstructions = (ctx: ApiKeyCtx) => [
     `tfAdmin is Everfall's fork of txAdmin, the panel that runs and moderates a FiveM game server.`,
     `This endpoint belongs to the tfAdmin of "${txConfig.general.serverName}" (${ctx.host}); every tool reads or changes that one server.`,
     `This key is "${ctx.apiKey.name}". Writes are logged as ${ctx.admin.name} and appear in the panel's action history.`,
-    `Staff actions (bans, warnings, kicks, messages, notes, watches, tags, revocations, announcements) are refused unless the connection names the staff member in X-TxAdmin-Actor-Id.`,
+    `Staff actions (bans, warnings, kicks, messages, notes, watches, tags, revocations, announcements, Everfall actions) are refused unless the connection names the staff member in X-TxAdmin-Actor-Id.`,
     `Tools are limited to this key's scopes. Start with tfadmin_status. Identify players by license (40 hex characters) from tfadmin_players_search.`,
     `Bans, kicks, warnings, resource and server control affect real players: only use them when a person explicitly asks for that action.`,
     `Never use this to stop or restart the whole Main (production) server process; server control here only manages the game server child, and Main restarts are the owner's decision.`,

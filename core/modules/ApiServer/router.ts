@@ -94,6 +94,7 @@ export default () => {
 
     //Server control and commands (heavy rate-limit bucket)
     router.post('/server/announce', apiKeyAuthMw('announcement', STAFF), v1.server_announce as any);
+    router.post('/everfall/:operation', apiKeyAuthMw('everfall', STAFF), v1.everfall_run as any); //Everfall rank checked in game
     router.post('/server/kick-all', apiKeyAuthMw('control.server'), v1.server_kickAll as any);
     router.post('/server/command', apiKeyAuthMw('console.write'), v1.server_command as any);
     router.post('/server/:action', apiKeyAuthMw('control.server'), v1.server_control as any);

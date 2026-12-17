@@ -4,6 +4,7 @@ import got from '@lib/got';
 import consoleFactory from '@lib/console';
 import { inferAdminLogCategory } from '@modules/Logger/handlers/adminLogSearch';
 import type { AdminLogCategory } from '@shared/adminLogApiTypes';
+import type { AuthedAdmin } from '@modules/WebServer/authLogic';
 const console = consoleFactory(modulename);
 
 // A screenshot alone can take 15 seconds in game before its upload finishes.
@@ -14,6 +15,7 @@ const respSchema = z.union([
 ]);
 const errorRespSchema = z.object({ error: z.string() });
 
+export const everfallOperationSchema = z.string().regex(/^[a-z][a-zA-Z]*(\.[a-zA-Z]+)+$/).max(64);
 export type EverfallActor = { discordId: string; name: string };
 export type EverfallResult = { ok: true; data: Record<string, unknown> } | { ok: false; error: string };
 
@@ -59,6 +61,32 @@ export async function runEverfallOperation(
     return { ok: false, error: 'The game server returned an invalid response.' };
 }
 
+
+
+/**
+ * Runs one operation as a tfAdmin admin (a panel login or an API key's staff actor), using the
+ * Discord account linked to that admin. Changes ef_administration names in `audit` go to the admin log.
+ */
+export async function runEverfallAsAdmin(
+    admin: AuthedAdmin,
+    operation: string,
+    payload: Record<string, unknown>,
+): Promise<EverfallResult> {
+    //Staff Log rows come from the admin log only (recordStaffLog)
+    if (operation === 'staffLog.record') {
+        return { ok: false, error: 'This action cannot be requested from tfAdmin.' };
+    }
+    const stored = txCore.adminStore.getAdminByName(admin.name);
+    const discordId: unknown = stored && stored.providers?.discord?.id;
+    if (typeof discordId !== 'string') {
+        return { ok: false, error: 'Link a Discord account to your tfAdmin login to use Everfall actions.' };
+    }
+    const result = await runEverfallOperation({ discordId, name: admin.name }, operation, payload);
+    if (result.ok && typeof result.data.audit === 'string') {
+        admin.logAction(result.data.audit);
+    }
+    return result;
+}
 
 //Account, admin, settings and API key lines stay in the Audit Log only
 const staffLogSkippedCategories = new Set<AdminLogCategory>(['login', 'admins', 'settings', 'api', 'system']);

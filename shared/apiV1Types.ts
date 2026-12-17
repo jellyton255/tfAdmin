@@ -19,6 +19,7 @@ export const API_ERROR_CODES = [
     'CONFLICT',
     'SERVER_OFFLINE',
     'PLAYER_OFFLINE',
+    'GAME_REFUSED',
     'INTERNAL_ERROR',
 ] as const;
 export type ApiErrorCode = typeof API_ERROR_CODES[number];

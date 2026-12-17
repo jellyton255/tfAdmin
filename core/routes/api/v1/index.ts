@@ -16,6 +16,7 @@ export { addApproval as whitelist_addApproval, removeApproval as whitelist_remov
 export { control as server_control, announce as server_announce, kickAll as server_kickAll, command as server_command, resourceCommand as resources_command, refreshResources as resources_refresh } from './server';
 export { list as events_list, types as events_types } from './events';
 export { list as webhooks_list, create as webhooks_create, update as webhooks_update, remove as webhooks_remove, test as webhooks_test, deliveries as webhooks_deliveries } from './webhooks';
+export { run as everfall_run } from './everfall';
 export { default as openapi } from './openapi';
 export { default as docs } from './docs';
 export { default as mcp } from './mcp';

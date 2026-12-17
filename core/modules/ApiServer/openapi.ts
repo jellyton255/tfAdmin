@@ -97,6 +97,7 @@ const ERROR_RESPONSES: Record<number, string> = {
     403: 'Forbidden',
     404: 'NotFound',
     409: 'Conflict',
+    422: 'GameRefused',
     503: 'Unavailable',
 };
 const responses: Record<string, Schema> = {
@@ -106,6 +107,7 @@ const responses: Record<string, Schema> = {
     ValidationError: errResp('Validation error, details lists the offending fields'),
     NotFound: errResp('Not found'),
     Conflict: errResp('Conflict with the current state'),
+    GameRefused: errResp('The game server refused the action (GAME_REFUSED); the message says why'),
     Unavailable: errResp('Server offline (SERVER_OFFLINE) or player offline (PLAYER_OFFLINE)'),
 };
 
@@ -707,6 +709,15 @@ const paths: Record<string, Schema> = {
             params: [paramPath('action', enumOf(['start', 'stop', 'restart']))], response: ref('ServerControl'), errors: [409],
         }),
     },
+    '/everfall/{operation}': {
+        post: op({
+            tag: 'Everfall', summary: 'Run an Everfall action', permission: 'everfall',
+            params: [paramPath('operation', str({ pattern: '^[a-z][a-zA-Z]*(\\.[a-zA-Z]+)+$', maxLength: 64 }))],
+            body: { type: 'object', additionalProperties: true }, bodyOptional: true,
+            response: { type: 'object', additionalProperties: true }, errors: [422, 503],
+            description: 'Runs one ef_administration operation (the same ones the panel uses) as the Discord account linked to the staff member in X-TxAdmin-Actor-Id. Their Everfall rank decides what they may do. The body is the operation payload. `staff.permissions` returns their rank and the operations open to them.',
+        }),
+    },
     '/events': {
         get: op({
             tag: 'Events', summary: 'Poll recent events',
@@ -754,7 +765,7 @@ export const buildOpenApiDocument = () => ({
     security: [{ bearerAuth: [] }],
     tags: [
         { name: 'Meta' }, { name: 'Keys' }, { name: 'Server' }, { name: 'Players' }, { name: 'Moderation' },
-        { name: 'Actions' }, { name: 'Whitelist' }, { name: 'Admins' }, { name: 'Resources' }, { name: 'Events' }, { name: 'Webhooks' },
+        { name: 'Actions' }, { name: 'Whitelist' }, { name: 'Admins' }, { name: 'Resources' }, { name: 'Events' }, { name: 'Webhooks' }, { name: 'Everfall' },
     ],
     paths,
     components: {
@@ -766,7 +777,7 @@ export const buildOpenApiDocument = () => ({
                 name: 'X-TxAdmin-Actor-Id',
                 in: 'header',
                 required: false,
-                description: 'Staff member the key acts for: `discord:<id>` or `fivem:<id>`, prefix case-insensitive. Required on staff actions (ban, warn, kick, message, notes, watch, tags, revocations, ban changes, action notes, announcements), otherwise 403 (`details.reason: actor_required`). It must match the linked account of a txAdmin admin, otherwise 403 (`details.reason: actor_not_admin`). The request is then limited to the key scopes whose backing txAdmin permission that admin holds (403 `actor_lacks_permission` otherwise) and recorded as that admin.',
+                description: 'Staff member the key acts for: `discord:<id>` or `fivem:<id>`, prefix case-insensitive. Required on staff actions (ban, warn, kick, message, notes, watch, tags, revocations, ban changes, action notes, announcements, Everfall actions), otherwise 403 (`details.reason: actor_required`). It must match the linked account of a txAdmin admin, otherwise 403 (`details.reason: actor_not_admin`). The request is then limited to the key scopes whose backing txAdmin permission that admin holds (403 `actor_lacks_permission` otherwise) and recorded as that admin.',
                 schema: { type: 'string', pattern: '^\\s*([Dd][Ii][Ss][Cc][Oo][Rr][Dd]:\\d{17,20}|[Ff][Ii][Vv][Ee][Mm]:\\d{1,20})\\s*$' },
             },
         },

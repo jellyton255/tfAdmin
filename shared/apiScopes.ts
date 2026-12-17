@@ -91,6 +91,12 @@ export const API_SCOPES: readonly ApiScopeInfo[] = [
         grantRequires: 'manage.admins',
     },
     {
+        id: 'everfall',
+        label: 'Run Everfall actions',
+        description: 'Run Everfall game actions (characters, money, groups, world, staff chat) as the named staff member, limited by their Everfall rank.',
+        grantRequires: null,
+    },
+    {
         id: API_SCOPE_ALL,
         label: 'Full access',
         description: 'Every scope, including ones added in future versions.',

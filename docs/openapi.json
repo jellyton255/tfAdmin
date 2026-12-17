@@ -48,6 +48,9 @@
     },
     {
       "name": "Webhooks"
+    },
+    {
+      "name": "Everfall"
     }
   ],
   "paths": {
@@ -4173,6 +4176,81 @@
         }
       }
     },
+    "/everfall/{operation}": {
+      "post": {
+        "summary": "Run an Everfall action",
+        "description": "Runs one ef_administration operation (the same ones the panel uses) as the Discord account linked to the staff member in X-TxAdmin-Actor-Id. Their Everfall rank decides what they may do. The body is the operation payload. `staff.permissions` returns their rank and the operations open to them.\n\nRequires the `everfall` scope.",
+        "tags": [
+          "Everfall"
+        ],
+        "parameters": [
+          {
+            "name": "operation",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z]*(\\.[a-zA-Z]+)+$",
+              "maxLength": 64
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ActorId"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/GameRefused"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
     "/events": {
       "get": {
         "summary": "Poll recent events",
@@ -4739,7 +4817,7 @@
         "name": "X-TxAdmin-Actor-Id",
         "in": "header",
         "required": false,
-        "description": "Staff member the key acts for: `discord:<id>` or `fivem:<id>`, prefix case-insensitive. Required on staff actions (ban, warn, kick, message, notes, watch, tags, revocations, ban changes, action notes, announcements), otherwise 403 (`details.reason: actor_required`). It must match the linked account of a txAdmin admin, otherwise 403 (`details.reason: actor_not_admin`). The request is then limited to the key scopes whose backing txAdmin permission that admin holds (403 `actor_lacks_permission` otherwise) and recorded as that admin.",
+        "description": "Staff member the key acts for: `discord:<id>` or `fivem:<id>`, prefix case-insensitive. Required on staff actions (ban, warn, kick, message, notes, watch, tags, revocations, ban changes, action notes, announcements, Everfall actions), otherwise 403 (`details.reason: actor_required`). It must match the linked account of a txAdmin admin, otherwise 403 (`details.reason: actor_not_admin`). The request is then limited to the key scopes whose backing txAdmin permission that admin holds (403 `actor_lacks_permission` otherwise) and recorded as that admin.",
         "schema": {
           "type": "string",
           "pattern": "^\\s*([Dd][Ii][Ss][Cc][Oo][Rr][Dd]:\\d{17,20}|[Ff][Ii][Vv][Ee][Mm]:\\d{1,20})\\s*$"
@@ -4807,6 +4885,16 @@
           }
         }
       },
+      "GameRefused": {
+        "description": "The game server refused the action (GAME_REFUSED); the message says why",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
       "Unavailable": {
         "description": "Server offline (SERVER_OFFLINE) or player offline (PLAYER_OFFLINE)",
         "content": {
@@ -4836,6 +4924,7 @@
                   "CONFLICT",
                   "SERVER_OFFLINE",
                   "PLAYER_OFFLINE",
+                  "GAME_REFUSED",
                   "INTERNAL_ERROR"
                 ]
               },

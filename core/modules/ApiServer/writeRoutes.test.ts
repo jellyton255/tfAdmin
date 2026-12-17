@@ -4,6 +4,7 @@
  * txAdmin:events:* payload so each test can assert the side effects.
  */
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import type { AddressInfo } from 'node:net';
@@ -37,7 +38,7 @@ let events: { type: string; data: any }[];
 let commands: { cmd: string; args: any[]; author: any }[];
 let rawCommands: string[];
 let adminLog: string[];
-let runnerState: { alive: boolean; idle: boolean; restartDelayMs: number };
+let runnerState: { alive: boolean; idle: boolean; restartDelayMs: number; netEndpoint?: string };
 let actionSeq = 0;
 let keySeq = 0;
 
@@ -105,7 +106,7 @@ beforeAll(async () => {
             getAdminsIdentifiers: () => [],
             getAdminsList: () => [],
             getAdminPublicName: (name: string) => `public(${name})`,
-            getAdminByName: (name: string) => (name.trim().toLowerCase() === 'juliantx' ? { name: 'JulianTx' } : false),
+            getAdminByName: (name: string) => (name.trim().toLowerCase() === 'juliantx' ? { name: 'JulianTx', providers: { discord: { id: '111111111111111111' } } } : false),
             getAdminByIdentifiers: (ids: string[]) => {
                 if (ids.includes('discord:111111111111111111')) return { name: 'JulianTx', master: false, permissions: ['players.ban', 'players.warn'] };
                 if (ids.includes('discord:333333333333333333')) return { name: 'Helper', master: false, permissions: ['players.warn'] };
@@ -114,6 +115,7 @@ beforeAll(async () => {
             },
         },
         cacheStore: { get: () => undefined },
+        webServer: { luaComToken: 'lua-token' },
         logger: { admin: { write: (author: string, msg: string) => adminLog.push(`${author}: ${msg}`) } },
         translator: {
             t: (key: string, opts?: any) => `${key}${opts ? ':' + JSON.stringify(opts) : ''}`,
@@ -124,7 +126,7 @@ beforeAll(async () => {
             resolveMemberProfile: vi.fn(async (uid: string) => ({ tag: `user${uid}`, avatar: 'http://a/v.png' })),
         },
         fxRunner: {
-            get child() { return { isAlive: runnerState.alive, mutex: 'mtx' }; },
+            get child() { return { isAlive: runnerState.alive, mutex: 'mtx', netEndpoint: runnerState.netEndpoint }; },
             get isIdle() { return runnerState.idle; },
             get restartSpawnDelay() { return { ms: runnerState.restartDelayMs }; },
             sendEvent: (type: string, data: any) => { events.push({ type, data }); return runnerState.alive; },
@@ -716,6 +718,67 @@ describe('acting for a staff member', () => {
     });
 });
 
+
+describe('everfall actions', () => {
+    const JULIAN = { 'X-TxAdmin-Actor-Id': 'discord:111111111111111111' };
+    let game: http.Server;
+    let gameRequests: any[];
+    let gameReply: object;
+
+    beforeAll(async () => {
+        game = http.createServer((req, res) => {
+            let raw = '';
+            req.on('data', (chunk) => { raw += chunk; });
+            req.on('end', () => {
+                gameRequests.push({ url: req.url, body: JSON.parse(raw) });
+                res.setHeader('Content-Type', 'application/json');
+                res.end(JSON.stringify(gameReply));
+            });
+        });
+        game.listen(0, '127.0.0.1');
+        await new Promise<void>((resolve) => game.once('listening', resolve));
+    });
+    afterAll(() => { game.close(); });
+    beforeEach(() => {
+        gameRequests = [];
+        runnerState.netEndpoint = `127.0.0.1:${(game.address() as AddressInfo).port}`;
+    });
+
+    it('runs the operation as the staff member and logs its audit line', async () => {
+        const token = (await apiServer.keyStore.create({ name: 'Everfall Tickets', permissions: ['everfall'] }, 'test')).token;
+        gameReply = { ok: true, data: { done: true, audit: 'Teleported player 4' } };
+
+        const r = await call('POST', '/api/v1/everfall/player.teleport', { target: 4, x: 1, y: 2, z: 3 }, token, JULIAN);
+        expect(r.status).toBe(200);
+        expect(r.json.data).toMatchObject({ done: true });
+        expect(gameRequests[0]).toMatchObject({
+            url: '/monitor/everfall',
+            body: { txAdminToken: 'lua-token', actor: { discordId: '111111111111111111', name: 'JulianTx' }, operation: 'player.teleport', payload: { target: 4, x: 1, y: 2, z: 3 } },
+        });
+        expect(adminLog.at(-1)).toBe('JulianTx: Teleported player 4');
+
+        gameReply = { ok: false, error: 'You need the Teleport permission.' };
+        const refused = await call('POST', '/api/v1/everfall/player.teleport', {}, token, JULIAN);
+        expect(refused.status).toBe(422);
+        expect(refused.json.error).toMatchObject({ code: 'GAME_REFUSED', message: 'You need the Teleport permission.' });
+    });
+
+    it('needs the scope, a staff actor with Discord, a running server and a valid operation', async () => {
+        const token = (await apiServer.keyStore.create({ name: 'Everfall Bot', permissions: ['everfall'] }, 'test')).token;
+        const plain = (await apiServer.keyStore.create({ name: 'Everfall Reader', permissions: ['players.warn'] }, 'test')).token;
+
+        expect((await call('POST', '/api/v1/everfall/staff.permissions', {}, token, NO_ACTOR)).json.error.details).toMatchObject({ reason: 'actor_required' });
+        expect((await call('POST', '/api/v1/everfall/staff.permissions', {}, plain, JULIAN)).status).toBe(403);
+        //Owner has no linked Discord account
+        expect((await call('POST', '/api/v1/everfall/staff.permissions', {}, token)).status).toBe(422);
+        expect((await call('POST', '/api/v1/everfall/staffLog.record', {}, token, JULIAN)).status).toBe(422);
+        expect((await call('POST', '/api/v1/everfall/Bad-Op', {}, token, JULIAN)).status).toBe(400);
+
+        runnerState.alive = false;
+        expect((await call('POST', '/api/v1/everfall/staff.permissions', {}, token, JULIAN)).status).toBe(503);
+        expect(gameRequests).toHaveLength(0);
+    });
+});
 
 describe('whitelist', () => {
     it('adds and removes approvals', async () => {
