@@ -271,8 +271,125 @@ function PaperRequestsQueue() {
 }
 
 
+/** ef_cityhall's license applications, reviewed through ef_administration (applications.* operations). */
+type LicenseApplication = {
+    id: number;
+    citizenid: string;
+    name: string;
+    licenseType: string;
+    fee: number;
+    status: 'pending' | 'approved' | 'denied';
+    createdAt: number;
+    reviewedAt?: number;
+    reviewer?: string;
+    note?: string;
+};
+type LicenseApplicationList = { applications: LicenseApplication[] };
+
+const APPLICATION_STATUS_LABELS: Record<LicenseApplication['status'], string> = {
+    pending: 'Needs Review',
+    approved: 'Approved',
+    denied: 'Denied',
+};
+
+function licenseLabel(licenseType: string) {
+    return licenseType.split('_').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+}
+
+function LicenseApplicationsQueue() {
+    const [view, setView] = useState<'pending' | 'reviewed'>('pending');
+    const list = useEverfallQuery<LicenseApplicationList>('applications.list', { view });
+    const openPromptDialog = useOpenPromptDialog();
+    const everfallAction = useEverfallAction();
+    const applications = list.data?.applications ?? [];
+
+    const handleReview = (application: LicenseApplication, approve: boolean) => {
+        const license = licenseLabel(application.licenseType);
+        openPromptDialog({
+            title: `${approve ? 'Approve' : 'Deny'} ${application.name}'s ${license} License?`,
+            message: approve ? 'The applicant sees this note.' : `The applicant sees this note, and the ${moneyFormat.format(application.fee)} fee is refunded.`,
+            placeholder: 'Note',
+            isMultiline: true,
+            submitLabel: approve ? 'Approve' : 'Deny',
+            onSubmit: async (note) => {
+                const trimmed = note.trim();
+                const data = await everfallAction('applications.review', {
+                    id: application.id,
+                    approve,
+                    ...(trimmed ? { note: trimmed } : {}),
+                }, { loading: 'Saving...', success: approve ? 'Application approved.' : 'Application denied.' });
+                if (data) list.mutate();
+            },
+        });
+    };
+
+    return (
+        <AllowlistSection
+            title="License Applications"
+            count={view === 'pending' && list.data ? `${applications.length} Need Review` : undefined}
+            error={list.error}
+            isLoading={!list.data}
+            emptyMessage={list.data && applications.length === 0
+                ? (view === 'pending' ? 'No applications need review.' : 'No reviewed applications.')
+                : null}
+            controls={(
+                <Select value={view} onValueChange={(value) => setView(value === 'reviewed' ? 'reviewed' : 'pending')}>
+                    <SelectTrigger className="w-40 h-8"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="pending" className="cursor-pointer">Needs Review</SelectItem>
+                        <SelectItem value="reviewed" className="cursor-pointer">Reviewed</SelectItem>
+                    </SelectContent>
+                </Select>
+            )}
+        >
+            <div className="overflow-x-auto">
+                <Table>
+                    <TableHeader>
+                        <TableRow className="hover:bg-transparent">
+                            <TableHead>Applicant</TableHead>
+                            <TableHead>License</TableHead>
+                            <TableHead className="text-right">Fee</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead />
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {applications.map((application) => (
+                            <TableRow key={application.id}>
+                                <TableCell>
+                                    <div className="font-medium truncate">{application.name}</div>
+                                    <div className="text-xs text-muted-foreground truncate">
+                                        {application.citizenid} · {dateFormat.format(new Date(application.createdAt * 1000))}
+                                    </div>
+                                </TableCell>
+                                <TableCell className="whitespace-nowrap">{licenseLabel(application.licenseType)}</TableCell>
+                                <TableCell className="text-right tabular-nums">{moneyFormat.format(application.fee)}</TableCell>
+                                <TableCell>
+                                    <div className="whitespace-nowrap">{APPLICATION_STATUS_LABELS[application.status] ?? application.status}</div>
+                                    {application.reviewer && (
+                                        <div className="text-xs text-muted-foreground truncate max-w-64" title={application.note}>
+                                            {application.reviewer}{application.note ? ` · ${application.note}` : ''}
+                                        </div>
+                                    )}
+                                </TableCell>
+                                <TableCell className="text-right whitespace-nowrap space-x-2">
+                                    {application.status === 'pending' && (<>
+                                        <Button size="sm" variant="outline" onClick={() => handleReview(application, true)}>Approve</Button>
+                                        <Button size="sm" variant="outline" onClick={() => handleReview(application, false)}>Deny</Button>
+                                    </>)}
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </div>
+        </AllowlistSection>
+    );
+}
+
+
 export default function StaffQueuesPage() {
-    const { can, isLoading, lacks } = useEverfallPermissions();
+    const { can, has, isLoading, lacks } = useEverfallPermissions();
     return (
         <div className="flex flex-col w-full gap-4 pb-4 [&>header]:mb-0">
             <PageHeader title="Staff Queues" icon={<InboxIcon />} />
@@ -286,6 +403,11 @@ export default function StaffQueuesPage() {
                 ) : (
                     <PaperRequestsQueue />
                 )}
+                {!isLoading && has('applications.list') && (can('ReviewLicenseApplications') ? (
+                    <LicenseApplicationsQueue />
+                ) : (
+                    <AllowlistSection title="License Applications" isLoading={false} emptyMessage={lacks('Review License Applications')} />
+                ))}
             </div>
         </div>
     );

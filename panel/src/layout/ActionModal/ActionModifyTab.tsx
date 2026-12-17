@@ -10,6 +10,12 @@ import { useBackendApi } from "@/hooks/fetch";
 import type { ApiRevokeActionReqSchema } from "../../../../core/routes/history/actions";
 import ActionBanLengthForm from "./ActionBanLengthForm";
 import ActionBanAppealForm from "./ActionBanAppealForm";
+import { useEverfallAction, useEverfallPermissions } from "@/hooks/everfall";
+
+// ef_administration's automated ban author and unban reason limits (web/src/features/bans/ban-contract.json).
+const AUTOMATED_BAN_AUTHORS = ['Anti-Cheat', 'Anti Cheat'];
+const UNBAN_REASON_MIN = 5;
+const UNBAN_REASON_MAX = 500;
 
 
 type ActionModifyTabProps = {
@@ -21,6 +27,8 @@ export default function ActionModifyTab({ action, refreshModalData }: ActionModi
     const [isRevoking, setIsRevoking] = useState(false);
     const [reason, setReason] = useState('');
     const { hasPerm } = useAdminPerms();
+    const everfall = useEverfallPermissions();
+    const everfallAction = useEverfallAction();
     const revokeActionApi = useBackendApi<GenericApiOkResp, ApiRevokeActionReqSchema>({
         method: 'POST',
         path: `/history/revokeAction`,
@@ -45,6 +53,21 @@ export default function ActionModifyTab({ action, refreshModalData }: ActionModi
     }
 
     const isAlreadyRevoked = !!action.revocation.timestamp;
+    const canRevokeLinked = action.type === 'ban'
+        && !isAlreadyRevoked
+        && AUTOMATED_BAN_AUTHORS.includes(action.author)
+        && everfall.has('sanctions.unbanExploit')
+        && everfall.can('UnbanExploitBans');
+    const linkedReason = reason.trim();
+    const doRevokeLinked = async () => {
+        setIsRevoking(true);
+        const data = await everfallAction('sanctions.unbanExploit', { banId: action.id, reason: linkedReason }, {
+            loading: 'Revoking linked bans...',
+            success: 'Ban and linked bans revoked.',
+        });
+        setIsRevoking(false);
+        if (data) refreshModalData();
+    };
     const hasRevokePerm = hasPerm(action.type === 'warn' ? 'players.warn' : 'players.ban');
     const revokeBtnLabel = isAlreadyRevoked
         ? `${action.type} revoked`
@@ -99,6 +122,21 @@ export default function ActionModifyTab({ action, refreshModalData }: ActionModi
                         </span>
                     ) : revokeBtnLabel}
                 </Button>
+                {canRevokeLinked && (
+                    <div className="space-y-1 pt-2">
+                        <Button
+                            variant="outline-destructive"
+                            size='xs'
+                            disabled={isRevoking || linkedReason.length < UNBAN_REASON_MIN || linkedReason.length > UNBAN_REASON_MAX}
+                            onClick={doRevokeLinked}
+                        >
+                            Revoke With Linked Bans
+                        </Button>
+                        <p className="text-muted-foreground text-xs">
+                            Also revokes every active anti-cheat ban on the player's other identifiers. Needs a reason of at least {UNBAN_REASON_MIN} characters.
+                        </p>
+                    </div>
+                )}
             </div>
         </div>
     );

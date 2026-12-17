@@ -1,14 +1,17 @@
 import { useState } from "react";
-import { BriefcaseIcon, Loader2Icon, PlusIcon } from "lucide-react";
+import { BriefcaseIcon, CreditCardIcon, Loader2Icon, PlusIcon } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { txToast } from "@/components/TxToaster";
 import { useOpenConfirmDialog, useOpenPromptDialog } from "@/hooks/dialogs";
-import { useEverfallPermissions, useEverfallQuery, useEverfallRequest } from "@/hooks/everfall";
+import { useEverfallAction, useEverfallPermissions, useEverfallQuery, useEverfallRequest } from "@/hooks/everfall";
 import { cn } from "@/lib/utils";
 import type { EverfallGroup, EverfallGroupList, EverfallGroupMembers, EverfallGroupType, EverfallRemovedJobs } from "@shared/everfallApiTypes";
 
@@ -28,15 +31,77 @@ function Loading() {
 }
 
 
+//MARK: Job card
+/** ef_wallet's job card template; a job without one answers with an empty list. */
+type JobCardTemplate = { template?: { title?: string; logoUrl?: string } };
+
+function JobCardForm({ group, template, onClose }: {
+    group: EverfallGroup;
+    template: JobCardTemplate['template'];
+    onClose: () => void;
+}) {
+    const everfallAction = useEverfallAction();
+    const [title, setTitle] = useState(template?.title ?? '');
+    const [logoUrl, setLogoUrl] = useState(template?.logoUrl ?? '');
+
+    async function handleSave(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        const data = await everfallAction('groups.setJobCard', {
+            groupId: group.id,
+            title: title.trim(),
+            logoUrl: logoUrl.trim(),
+        }, { loading: 'Saving card...', success: `Saved the ${group.label} card.` });
+        if (data) onClose();
+    }
+
+    return (
+        <form onSubmit={handleSave} className="grid gap-4">
+            <div className="flex flex-col space-y-1.5">
+                <Label htmlFor="job-card-title">Title</Label>
+                <Input id="job-card-title" maxLength={40} value={title} placeholder={group.label} onChange={(event) => setTitle(event.target.value)} />
+            </div>
+            <div className="flex flex-col space-y-1.5">
+                <Label htmlFor="job-card-logo">Logo URL</Label>
+                <Input id="job-card-logo" maxLength={256} value={logoUrl} placeholder="https://" onChange={(event) => setLogoUrl(event.target.value)} />
+            </div>
+            <DialogFooter>
+                <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+                <Button type="submit">Save Card</Button>
+            </DialogFooter>
+        </form>
+    );
+}
+
+function JobCardDialog({ group, onClose }: { group: EverfallGroup; onClose: () => void }) {
+    const query = useEverfallQuery<JobCardTemplate>('groups.jobCard', { groupId: group.id });
+    return (
+        <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+            <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>{group.label} Wallet Card</DialogTitle>
+                </DialogHeader>
+                {query.error ? (
+                    <p className="text-sm text-destructive-inline">{errorText(query.error)}</p>
+                ) : !query.data ? <Loading /> : (
+                    <JobCardForm group={group} template={Array.isArray(query.data) ? undefined : query.data.template} onClose={onClose} />
+                )}
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+
 //MARK: Members
 type GroupMembersCardProps = {
     groupType: EverfallGroupType;
     group: EverfallGroup;
     canManage: boolean;
+    canEditCard: boolean;
     onChanged: () => void;
 };
-function GroupMembersCard({ groupType, group, canManage, onChanged }: GroupMembersCardProps) {
+function GroupMembersCard({ groupType, group, canManage, canEditCard, onChanged }: GroupMembersCardProps) {
     const [page, setPage] = useState(1);
+    const [editingCard, setEditingCard] = useState(false);
     const query = useEverfallQuery<EverfallGroupMembers>('groups.members', { groupType, groupId: group.id, page });
     const everfallRequest = useEverfallRequest();
     const openPromptDialog = useOpenPromptDialog();
@@ -92,12 +157,20 @@ function GroupMembersCard({ groupType, group, canManage, onChanged }: GroupMembe
                     {group.label}
                     <span className="ml-2 text-xs font-mono font-normal text-muted-foreground">{group.id}</span>
                 </h2>
-                {canManage && grades.length > 0 && (
-                    <Button size="sm" variant="outline" onClick={handleAdd}>
-                        <PlusIcon className="size-4 mr-1" /> Add Member
-                    </Button>
-                )}
+                <div className="flex shrink-0 gap-2">
+                    {canEditCard && groupType === 'job' && (
+                        <Button size="sm" variant="outline" onClick={() => setEditingCard(true)}>
+                            <CreditCardIcon className="size-4 mr-1" /> Wallet Card
+                        </Button>
+                    )}
+                    {canManage && grades.length > 0 && (
+                        <Button size="sm" variant="outline" onClick={handleAdd}>
+                            <PlusIcon className="size-4 mr-1" /> Add Member
+                        </Button>
+                    )}
+                </div>
             </div>
+            {editingCard && <JobCardDialog group={group} onClose={() => setEditingCard(false)} />}
             {query.error ? (
                 <Alert variant="destructive" className="m-4 w-auto">
                     <AlertTitle>Failed to Load Members</AlertTitle>
@@ -242,7 +315,7 @@ function RemovedJobsCard({ onChanged }: { onChanged: () => void }) {
 
 //MARK: Page
 export default function GroupsPage() {
-    const { can, data: permissions } = useEverfallPermissions();
+    const { can, has, data: permissions } = useEverfallPermissions();
     const [groupType, setGroupType] = useState<EverfallGroupType>('job');
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const canView = can('ViewGroups');
@@ -309,6 +382,7 @@ export default function GroupsPage() {
                                 groupType={groupType}
                                 group={selected}
                                 canManage={can('ManageGroups')}
+                                canEditCard={can('ManageGroups') && has('groups.jobCard')}
                                 onChanged={() => list.mutate()}
                             />
                         )}
