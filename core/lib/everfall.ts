@@ -75,3 +75,43 @@ export function recordStaffLog(author: string, message: string) {
     if (staffLogSkippedCategories.has(category)) return;
     void runEverfallOperation({ discordId, name: author }, 'staffLog.record', { action: category, message });
 }
+
+
+//Everfall rank actions (ef_administration config/sh_config.lua) that grant tfAdmin's own moderation
+//permissions, so the staff rank decides who may warn, kick, ban, message, allowlist and announce,
+//exactly as in game. Admins without a linked Discord account keep the permissions set by hand.
+const RANK_GRANTS: Record<string, string[]> = {
+    Punishments: ['players.warn', 'players.kick', 'players.ban', 'players.direct_message', 'players.whitelist'],
+    ManageWhitelist: ['players.whitelist'],
+    Announce: ['announcement'],
+};
+const RANK_GOVERNED = new Set(Object.values(RANK_GRANTS).flat());
+const RANK_TTL_MS = 60_000;
+const rankActions = new Map<string, { actions: string[]; fetchedAt: number }>();
+const rankFetches = new Set<string>();
+const staffPermissionsSchema = z.object({ permissions: z.array(z.string()) });
+
+function refreshRankActions(discordId: string, name: string) {
+    if (rankFetches.has(discordId)) return;
+    rankFetches.add(discordId);
+    runEverfallOperation({ discordId, name }, 'staff.permissions', {}).then((result) => {
+        //A down or restarting game keeps the last known rank
+        if (!result.ok) return;
+        const parsed = staffPermissionsSchema.safeParse(result.data);
+        if (parsed.success) rankActions.set(discordId, { actions: parsed.data.permissions, fetchedAt: Date.now() });
+    }).finally(() => rankFetches.delete(discordId));
+}
+
+/**
+ * An admin's tfAdmin permissions with the moderation ones taken from their Everfall staff rank.
+ * Until the rank is first read from the game, the permissions set by hand apply.
+ */
+export function everfallPermissions(admin: { name: string; permissions: string[]; providers?: any }): string[] {
+    const discordId: unknown = admin.providers?.discord?.id;
+    if (typeof discordId !== 'string') return admin.permissions;
+    const cached = rankActions.get(discordId);
+    if (!cached || Date.now() - cached.fetchedAt > RANK_TTL_MS) refreshRankActions(discordId, admin.name);
+    if (!cached) return admin.permissions;
+    const granted = cached.actions.flatMap((action) => RANK_GRANTS[action] ?? []);
+    return [...new Set([...admin.permissions.filter((perm) => !RANK_GOVERNED.has(perm)), ...granted])];
+}

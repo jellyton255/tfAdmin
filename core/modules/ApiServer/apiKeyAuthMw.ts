@@ -1,6 +1,7 @@
 const modulename = 'ApiServer:AuthMw';
 import type { Next } from 'koa';
 import consoleFactory from '@lib/console';
+import { everfallPermissions } from '@lib/everfall';
 import { AuthedAdmin } from '@modules/WebServer/authLogic';
 import type { InitializedCtx } from '@modules/WebServer/ctxTypes';
 import { sendError } from './envelope';
@@ -41,7 +42,11 @@ export const findActorAdmin = (id: string): ActorAdmin | null => {
     return {
         name: admin.name,
         master: admin.master === true,
-        permissions: Array.isArray(admin.permissions) ? admin.permissions : [],
+        permissions: everfallPermissions({
+            name: admin.name,
+            permissions: Array.isArray(admin.permissions) ? admin.permissions : [],
+            providers: admin.providers,
+        }),
     };
 };
 

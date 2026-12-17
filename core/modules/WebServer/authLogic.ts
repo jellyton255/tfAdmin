@@ -4,6 +4,7 @@ import { txEnv } from '@core/globalData';
 import consoleFactory from '@lib/console';
 import type { SessToolsType } from "./middlewares/sessionMws";
 import { ReactAuthDataType } from "@shared/authApiTypes";
+import { everfallPermissions } from '@lib/everfall';
 const console = consoleFactory(modulename);
 
 
@@ -21,7 +22,7 @@ export class AuthedAdmin {
     constructor(vaultAdmin: any, csrfToken?: string) {
         this.name = vaultAdmin.name;
         this.isMaster = vaultAdmin.master;
-        this.permissions = vaultAdmin.permissions;
+        this.permissions = everfallPermissions(vaultAdmin);
         this.isTempPassword = (typeof vaultAdmin.password_temporary !== 'undefined');
         this.csrfToken = csrfToken;
 
