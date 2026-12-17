@@ -1,9 +1,6 @@
 import { atom, useSetAtom } from 'jotai';
 import { atomEffect } from 'jotai-effect'
-import faviconDefault from '/favicon_default.svg?url';
-import faviconOnline from '/favicon_online.svg?url';
-import faviconPartial from '/favicon_partial.svg?url';
-import faviconOffline from '/favicon_offline.svg?url';
+import faviconSvg from '/favicon_default.svg?raw';
 import { globalStatusAtom } from './status';
 import { playerCountAtom } from './playerlist';
 import { FxMonitorHealth } from '@shared/enums';
@@ -36,6 +33,22 @@ export const pageErrorStatusAtom = atom(false);
  */
 const envPrefix = { staging: 'Staging · ', dev2: 'Dev2 · ' }[window.txConsts.tfEnv ?? ''] ?? '';
 const DEFAULT_TITLE = `${envPrefix}tfAdmin`;
+
+/**
+ * The Everfall tile in this server's environment colour, with an optional server status dot.
+ */
+function makeFavicon(statusColor?: string) {
+    const tileColor = { staging: '#c2410c', dev2: '#835699' }[window.txConsts.tfEnv ?? ''] ?? '#2a2b2e';
+    const dot = statusColor
+        ? `<circle cx="232" cy="232" r="52" fill="${statusColor}" stroke="${tileColor}" stroke-width="20"/></svg>`
+        : '</svg>';
+    const svg = faviconSvg.replace('fill="#2a2b2e"', `fill="${tileColor}"`).replace('</svg>', dot);
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+const faviconDefault = makeFavicon();
+const faviconOnline = makeFavicon('#16a34a');
+const faviconPartial = makeFavicon('#d97706');
+const faviconOffline = makeFavicon('#dc2626');
 const faviconEl = document.getElementById('favicon') as HTMLLinkElement;
 const pageTitleAtom = atom(DEFAULT_TITLE);
 

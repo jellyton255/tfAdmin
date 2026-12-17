@@ -86,9 +86,6 @@ const checkFileWhitelist = (rootPath: string, url: string) => {
     if (!rootPath.endsWith('panel')) return true;
     const nonHashedFiles = [
         '/favicon_default.svg',
-        '/favicon_offline.svg',
-        '/favicon_online.svg',
-        '/favicon_partial.svg',
         '/index.html',
         '/img/zap_login.png',
         '/img/zap_main.png'
