@@ -11,10 +11,11 @@ import { useOpenPromptDialog } from "@/hooks/dialogs";
 import { useEverfallAction, useEverfallPermissions, useEverfallQuery } from "@/hooks/everfall";
 import { cn } from "@/lib/utils";
 import AllowlistSection from "@/pages/Allowlist/AllowlistSection";
+import { CloseAccountDialog, MemberAccessDialog } from "./BankingDialogs";
 
 /**
- * Everfall: ef_banking's administration tools, run through ef_administration as the admin's
- * connected character (banking.* operations in modules/tfadmin-bridge/sv_finances.lua).
+ * Everfall: ef_banking's administration tools, run through ef_administration as the tfAdmin staff
+ * member (banking.* operations in modules/tfadmin-bridge/sv_finances.lua).
  * Shapes follow ef_administration web/src/features/banking-management/types.ts.
  */
 type BankingPage<T> = { items: T[]; page: number; pageSize: number; total: number };
@@ -36,6 +37,11 @@ type BankingMember = {
     displayName?: string;
     accessSource: string;
     isOwner?: boolean;
+    canDeposit?: boolean;
+    canWithdraw?: boolean;
+    canTransfer?: boolean;
+    canExport?: boolean;
+    canControlMembers?: boolean;
 };
 type BankingTransaction = {
     id: string;
@@ -74,14 +80,64 @@ type BankingHold = {
     createdAt: string;
 };
 type BankingLedgerPage = { items: BankingTransaction[]; total: number };
+type BankingTrackedAccount = {
+    id: string;
+    accountId: number;
+    iban: string;
+    accountName: string;
+    displayName?: string;
+    isFrozen: boolean;
+    createdAt?: string;
+};
+type BankingInvoice = {
+    id: number;
+    status: number;
+    amount: number;
+    description?: string;
+    issuedBy?: string;
+    recipientName?: string;
+    recipientIban?: string;
+    destinationName?: string;
+    destinationIban?: string;
+    createdAt: string;
+};
+type BankingKeysetPage<T> = { items: T[]; total: number; hasMore: boolean; nextCursor?: unknown };
+type BankingAuditEntry = {
+    id: string;
+    actorName?: string;
+    action: string;
+    targetIban?: string;
+    targetCitizenId?: string;
+    targetReference?: string;
+    reason?: string;
+    outcome: 'pending' | 'succeeded' | 'failed' | 'rejected';
+    errorCode?: string;
+    createdAt: string;
+};
+type BankingEconomy = {
+    snapshot: {
+        supply: { bank: number; cash: number; total: number; accounts: number; players: number };
+        flow: { transactionCount: number; creditAmount: number; debitAmount: number; mintAmount: number; burnAmount: number; netAmount: number };
+        topByBalance: { accountId: number; iban: string; name: string; ownerName?: string; balance: number }[];
+        concentration: { topOnePercentShare: number; topTenPercentShare: number };
+    };
+    generatedAt: string;
+};
 
 const PAGE_SIZE = 25;
-const TABS = [
+//Tabs with an operation only show on servers whose ef_administration has it
+const TABS: { key: string; label: string; operation?: string }[] = [
     { key: 'accounts', label: 'Accounts' },
     { key: 'alerts', label: 'Alerts' },
     { key: 'holds', label: 'Holds' },
     { key: 'transactions', label: 'Transactions' },
+    { key: 'frozen', label: 'Frozen', operation: 'banking.getFrozenAccounts' },
+    { key: 'tracked', label: 'Tracked', operation: 'banking.getTrackedAccounts' },
+    { key: 'invoices', label: 'Invoices', operation: 'banking.getInvoices' },
+    { key: 'economy', label: 'Economy', operation: 'banking.getEconomySnapshot' },
+    { key: 'audit', label: 'Audit Trail', operation: 'banking.getAuditTrail' },
 ];
+const INVOICE_STATUSES: Record<number, string> = { 1: 'Unpaid', 2: 'Paid', 3: 'Declined', 4: 'Paid Late', 5: 'Cancelled' };
 const ALERT_REASON_LABELS: Record<string, string> = {
     large_transaction: 'Large Transaction',
     same_user_transfer: 'Same-Owner Transfer',
@@ -213,7 +269,9 @@ function useReverse(onDone: () => void) {
 
 //MARK: Accounts
 function AccountRecord({ accountId, onClose }: { accountId: number; onClose: () => void }) {
-    const { can } = useEverfallPermissions();
+    const { can, has } = useEverfallPermissions();
+    const [closing, setClosing] = useState(false);
+    const [editingMember, setEditingMember] = useState<BankingMember | null>(null);
     const query = useEverfallQuery<BankingAccountDetails>('banking.account', { accountId });
     const refresh = () => query.mutate();
     const bankingChange = useBankingChange(refresh);
@@ -268,12 +326,47 @@ function AccountRecord({ accountId, onClose }: { accountId: number; onClose: () 
                     {account && can('ManageBankingMembers') && (
                         <Button size="sm" variant="outline" onClick={handleAddMember}>Add Member</Button>
                     )}
+                    {account && can('ManageBankingTracking') && has('banking.trackAccount') && (
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => bankingChange({
+                                title: `Track ${account.name}?`,
+                                submitLabel: 'Track',
+                                operation: 'banking.trackAccount',
+                                payload: { iban: account.iban },
+                                success: 'Account tracked.',
+                            })}
+                        >
+                            Track
+                        </Button>
+                    )}
+                    {account && account.status !== 'closed' && can('DeleteBankAccount') && has('banking.closeAccount') && (
+                        <Button size="sm" variant="outline" className="text-destructive-inline" onClick={() => setClosing(true)}>
+                            Close Account
+                        </Button>
+                    )}
                     <Button size="icon" variant="ghost" className="size-8" onClick={onClose} aria-label="Close">
                         <XIcon className="size-4" />
                     </Button>
                 </div>
             )}
         >
+            {closing && account && (
+                <CloseAccountDialog account={account} onClose={() => setClosing(false)} onDone={refresh} />
+            )}
+            {editingMember && (
+                <MemberAccessDialog
+                    accountId={accountId}
+                    member={{
+                        id: editingMember.id,
+                        name: editingMember.displayName ?? editingMember.identifier,
+                        permissions: editingMember,
+                    }}
+                    onClose={() => setEditingMember(null)}
+                    onDone={refresh}
+                />
+            )}
             {details && account && (<>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 px-4 py-3 text-sm">
                     <div><div className="text-muted-foreground">Balance</div><Money amount={account.balance} /></div>
@@ -292,7 +385,12 @@ function AccountRecord({ accountId, onClose }: { accountId: number; onClose: () 
                                 <TableCell>{member.displayName ?? '--'}</TableCell>
                                 <TableCell className="font-mono text-xs">{member.identifier}</TableCell>
                                 <TableCell>{member.isOwner ? 'Owner' : titleCase(member.accessSource)}</TableCell>
-                                <TableCell className="text-right">
+                                <TableCell className="text-right whitespace-nowrap space-x-2">
+                                    {!member.isOwner && can('ManageBankingMembers') && has('banking.updateAccountMember') && (
+                                        <Button size="sm" variant="outline" onClick={() => setEditingMember(member)}>
+                                            Change Access
+                                        </Button>
+                                    )}
                                     {!member.isOwner && can('ManageBankingMembers') && (
                                         <Button
                                             size="sm"
@@ -560,8 +658,239 @@ function TransactionsTab() {
 }
 
 
+//MARK: Frozen and tracked
+function AccountListTab({ kind, onOpen }: { kind: 'frozen' | 'tracked'; onOpen: (accountId: number) => void }) {
+    const { can } = useEverfallPermissions();
+    const [page, setPage] = useState(1);
+    const frozen = useEverfallQuery<BankingPage<BankingAccount>>(
+        kind === 'frozen' ? 'banking.getFrozenAccounts' : null,
+        { query: '', page, pageSize: PAGE_SIZE },
+    );
+    const tracked = useEverfallQuery<BankingPage<BankingTrackedAccount>>(
+        kind === 'tracked' ? 'banking.getTrackedAccounts' : null,
+        { query: '', page, pageSize: PAGE_SIZE },
+    );
+    const bankingChange = useBankingChange(() => tracked.mutate());
+    const data = kind === 'frozen' ? frozen : tracked;
+
+    return (
+        <AllowlistSection
+            title={kind === 'frozen' ? 'Frozen Accounts' : 'Tracked Accounts'}
+            count={data.data ? String(data.data.total) : undefined}
+            error={data.error}
+            isLoading={!data.data}
+            emptyMessage={data.data?.items.length === 0 ? (kind === 'frozen' ? 'No accounts are frozen.' : 'No accounts are tracked.') : null}
+            footer={data.data && <Pager page={page} total={data.data.total} onPage={setPage} />}
+        >
+            {kind === 'frozen' ? (
+                <ResultTable heads={['Account', 'IBAN', 'Owner', 'Balance']}>
+                    {frozen.data?.items.map((account) => (
+                        <TableRow key={account.id} className="cursor-pointer" onClick={() => onOpen(account.id)}>
+                            <TableCell className="font-medium">{account.name}</TableCell>
+                            <TableCell className="font-mono text-xs">{account.iban}</TableCell>
+                            <TableCell>{account.ownerName ?? '--'}</TableCell>
+                            <TableCell><Money amount={account.balance} /></TableCell>
+                        </TableRow>
+                    ))}
+                </ResultTable>
+            ) : (
+                <ResultTable heads={['Account', 'IBAN', 'Owner', 'Since', '']}>
+                    {tracked.data?.items.map((entry) => (
+                        <TableRow key={entry.id}>
+                            <TableCell className="font-medium cursor-pointer" onClick={() => onOpen(entry.accountId)}>{entry.accountName}</TableCell>
+                            <TableCell className="font-mono text-xs">{entry.iban}</TableCell>
+                            <TableCell>{entry.displayName ?? '--'}</TableCell>
+                            <TableCell className="whitespace-nowrap text-muted-foreground">{entry.createdAt ? formatDate(entry.createdAt) : '--'}</TableCell>
+                            <TableCell className="text-right">
+                                {can('ManageBankingTracking') && (
+                                    <Button size="sm" variant="outline" onClick={() => bankingChange({
+                                        title: `Stop tracking ${entry.accountName}?`,
+                                        submitLabel: 'Untrack',
+                                        operation: 'banking.untrackAccount',
+                                        payload: { accountId: entry.accountId },
+                                        success: 'Account untracked.',
+                                    })}>
+                                        Untrack
+                                    </Button>
+                                )}
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </ResultTable>
+            )}
+        </AllowlistSection>
+    );
+}
+
+
+//MARK: Invoices
+function InvoicesTab() {
+    const [search, setSearch] = useState('');
+    const [query, setQuery] = useState('');
+    const invoices = useEverfallQuery<BankingKeysetPage<BankingInvoice>>('banking.getInvoices', {
+        ...(query ? { query } : {}), pageSize: 50, order: 'newest',
+    });
+
+    const handleSearch = (event: React.FormEvent) => {
+        event.preventDefault();
+        setQuery(search.trim());
+    };
+
+    return (
+        <AllowlistSection
+            title="Invoices"
+            count={invoices.data ? String(invoices.data.total) : undefined}
+            error={invoices.error}
+            isLoading={!invoices.data}
+            emptyMessage={invoices.data?.items.length === 0 ? 'No invoices match this search.' : null}
+            controls={(
+                <form className="flex gap-2" onSubmit={handleSearch}>
+                    <Input
+                        className="h-8 w-56"
+                        placeholder="Description, issuer or recipient"
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                    />
+                    <Button size="sm" type="submit">Search</Button>
+                </form>
+            )}
+        >
+            <ResultTable heads={['Date', 'Issued By', 'Recipient', 'Description', 'Amount', 'Status']}>
+                {invoices.data?.items.map((invoice) => (
+                    <TableRow key={invoice.id}>
+                        <TableCell className="whitespace-nowrap text-muted-foreground">{formatDate(invoice.createdAt)}</TableCell>
+                        <TableCell>{invoice.destinationName ?? invoice.issuedBy ?? '--'}</TableCell>
+                        <TableCell>{invoice.recipientName ?? invoice.recipientIban ?? '--'}</TableCell>
+                        <TableCell className="max-w-72 truncate">{invoice.description ?? '--'}</TableCell>
+                        <TableCell><Money amount={invoice.amount} /></TableCell>
+                        <TableCell>{INVOICE_STATUSES[invoice.status] ?? String(invoice.status)}</TableCell>
+                    </TableRow>
+                ))}
+            </ResultTable>
+        </AllowlistSection>
+    );
+}
+
+
+//MARK: Economy
+function Stat({ label, children }: { label: string; children: React.ReactNode }) {
+    return <div><div className="text-muted-foreground">{label}</div><div className="text-base font-medium">{children}</div></div>;
+}
+
+function EconomyTab() {
+    const [period, setPeriod] = useState('24h');
+    const economy = useEverfallQuery<BankingEconomy>('banking.getEconomySnapshot', { window: period });
+    const snapshot = economy.data?.snapshot;
+    const percent = (share: number) => `${(share * 100).toFixed(1)}%`;
+
+    return (<>
+        <AllowlistSection
+            title="Economy"
+            error={economy.error}
+            isLoading={!snapshot}
+            emptyMessage={null}
+            controls={(
+                <Select value={period} onValueChange={setPeriod}>
+                    <SelectTrigger className="w-32 h-8"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="24h" className="cursor-pointer">24 Hours</SelectItem>
+                        <SelectItem value="7d" className="cursor-pointer">7 Days</SelectItem>
+                        <SelectItem value="30d" className="cursor-pointer">30 Days</SelectItem>
+                    </SelectContent>
+                </Select>
+            )}
+        >
+            {snapshot && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 px-4 py-3 text-sm">
+                    <Stat label="Total Money"><Money amount={snapshot.supply.total} /></Stat>
+                    <Stat label="In Banks"><Money amount={snapshot.supply.bank} /></Stat>
+                    <Stat label="Cash"><Money amount={snapshot.supply.cash} /></Stat>
+                    <Stat label="Accounts">{snapshot.supply.accounts.toLocaleString('en-US')}</Stat>
+                    <Stat label="Transactions">{snapshot.flow.transactionCount.toLocaleString('en-US')}</Stat>
+                    <Stat label="Created"><Money amount={snapshot.flow.mintAmount} direction="credit" /></Stat>
+                    <Stat label="Removed"><Money amount={snapshot.flow.burnAmount} direction="debit" /></Stat>
+                    <Stat label="Top 1% Hold">{percent(snapshot.concentration.topOnePercentShare)}</Stat>
+                </div>
+            )}
+        </AllowlistSection>
+        {snapshot && (
+            <AllowlistSection title="Largest Balances" isLoading={false} emptyMessage={null}>
+                <ResultTable heads={['Account', 'IBAN', 'Owner', 'Balance']}>
+                    {snapshot.topByBalance.map((account) => (
+                        <TableRow key={account.accountId}>
+                            <TableCell className="font-medium">{account.name}</TableCell>
+                            <TableCell className="font-mono text-xs">{account.iban}</TableCell>
+                            <TableCell>{account.ownerName ?? '--'}</TableCell>
+                            <TableCell><Money amount={account.balance} /></TableCell>
+                        </TableRow>
+                    ))}
+                </ResultTable>
+            </AllowlistSection>
+        )}
+    </>);
+}
+
+
+//MARK: Audit trail
+function AuditTab() {
+    const [search, setSearch] = useState('');
+    const [query, setQuery] = useState('');
+    const [page, setPage] = useState(1);
+    const audit = useEverfallQuery<BankingPage<BankingAuditEntry>>('banking.getAuditTrail', {
+        query, page, pageSize: PAGE_SIZE,
+    });
+
+    const handleSearch = (event: React.FormEvent) => {
+        event.preventDefault();
+        setQuery(search.trim());
+        setPage(1);
+    };
+
+    return (
+        <AllowlistSection
+            title="Audit Trail"
+            count={audit.data ? String(audit.data.total) : undefined}
+            error={audit.error}
+            isLoading={!audit.data}
+            emptyMessage={audit.data?.items.length === 0 ? 'No banking staff actions match this search.' : null}
+            controls={(
+                <form className="flex gap-2" onSubmit={handleSearch}>
+                    <Input
+                        className="h-8 w-56"
+                        placeholder="Staff, action, reason or IBAN"
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                    />
+                    <Button size="sm" type="submit">Search</Button>
+                </form>
+            )}
+            footer={audit.data && <Pager page={page} total={audit.data.total} onPage={setPage} />}
+        >
+            <ResultTable heads={['Date', 'Staff', 'Action', 'Target', 'Reason', 'Outcome']}>
+                {audit.data?.items.map((entry) => (
+                    <TableRow key={entry.id}>
+                        <TableCell className="whitespace-nowrap text-muted-foreground">{formatDate(entry.createdAt)}</TableCell>
+                        <TableCell>{entry.actorName ?? '--'}</TableCell>
+                        <TableCell>{titleCase(entry.action)}</TableCell>
+                        <TableCell className="font-mono text-xs">{entry.targetIban ?? entry.targetCitizenId ?? entry.targetReference ?? '--'}</TableCell>
+                        <TableCell className="max-w-72 truncate">{entry.reason ?? '--'}</TableCell>
+                        <TableCell className={cn(
+                            entry.outcome === 'succeeded' && 'text-success-inline',
+                            (entry.outcome === 'failed' || entry.outcome === 'rejected') && 'text-destructive-inline',
+                        )}>
+                            {titleCase(entry.outcome)}{entry.errorCode ? ` (${titleCase(entry.errorCode)})` : ''}
+                        </TableCell>
+                    </TableRow>
+                ))}
+            </ResultTable>
+        </AllowlistSection>
+    );
+}
+
+
 export default function BankingPage() {
-    const { can, isLoading, lacks } = useEverfallPermissions();
+    const { can, has, isLoading, lacks } = useEverfallPermissions();
+    const [openAccountId, setOpenAccountId] = useState<number | null>(null);
     const [tab, setTab] = useState('accounts');
 
     return (
@@ -579,7 +908,7 @@ export default function BankingPage() {
                 <div className="flex flex-col gap-4 mx-2 md:mx-0">
                     <Tabs value={tab} onValueChange={setTab}>
                         <TabsList>
-                            {TABS.map((item) => (
+                            {TABS.filter((item) => !item.operation || has(item.operation)).map((item) => (
                                 <TabsTrigger key={item.key} value={item.key}>{item.label}</TabsTrigger>
                             ))}
                         </TabsList>
@@ -588,6 +917,15 @@ export default function BankingPage() {
                     {tab === 'alerts' && <AlertsTab />}
                     {tab === 'holds' && <HoldsTab />}
                     {tab === 'transactions' && <TransactionsTab />}
+                    {(tab === 'frozen' || tab === 'tracked') && (<>
+                        {openAccountId !== null && (
+                            <AccountRecord key={openAccountId} accountId={openAccountId} onClose={() => setOpenAccountId(null)} />
+                        )}
+                        <AccountListTab key={tab} kind={tab} onOpen={setOpenAccountId} />
+                    </>)}
+                    {tab === 'invoices' && <InvoicesTab />}
+                    {tab === 'economy' && <EconomyTab />}
+                    {tab === 'audit' && <AuditTab />}
                 </div>
             )}
         </div>

@@ -22,6 +22,8 @@ export type EverfallResp<Data = Record<string, unknown>> = {
 export type EverfallStaffPermissions = {
     rank: string | null;
     permissions: string[];
+    /** Every operation this server's ef_administration registers; absent on builds before it was added. */
+    operations?: string[];
 };
 
 /** The character record sections `character.section` reads (ef_administration CharacterData). */

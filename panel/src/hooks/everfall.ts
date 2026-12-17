@@ -42,9 +42,12 @@ export function useEverfallQuery<Data>(operation: string | null, payload: Record
 export function useEverfallPermissions() {
     const query = useEverfallQuery<EverfallStaffPermissions>('staff.permissions');
     const permissions = query.data?.permissions ?? [];
+    const operations = query.data?.operations ?? [];
     return {
         ...query,
         can: (permission: string) => permissions.includes(permission),
+        /** Whether this server's ef_administration knows the operation, so newer buttons hide on older servers. */
+        has: (operation: string) => operations.includes(operation),
         /** Why a gated page is empty: the game's error when the rank could not be read, else the missing permission. */
         lacks: (label: string) => query.error
             ? (query.error instanceof Error ? query.error.message : String(query.error))

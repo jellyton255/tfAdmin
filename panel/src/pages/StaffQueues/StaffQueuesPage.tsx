@@ -9,12 +9,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { useOpenPromptDialog } from "@/hooks/dialogs";
+import { txToast } from "@/components/TxToaster";
 import { useEverfallAction, useEverfallPermissions, useEverfallQuery } from "@/hooks/everfall";
 import AllowlistSection from "@/pages/Allowlist/AllowlistSection";
 
 /**
- * Everfall: ef_papers' print request review, run through ef_administration as the admin's connected
- * character (papers.* operations in modules/tfadmin-bridge/sv_queues.lua).
+ * Everfall: ef_papers' print request review, run through ef_administration as the tfAdmin staff
+ * member (papers.* operations in modules/tfadmin-bridge/sv_queues.lua).
  * Shapes follow ef_administration web/src/features/paper-requests/types.ts.
  */
 type PaperRequest = {
@@ -103,6 +104,7 @@ function ApproveDialog({ request, onClose, onDone }: {
 }
 
 function PaperRequestsQueue() {
+    const { has } = useEverfallPermissions();
     const [status, setStatus] = useState('pending_review');
     const [search, setSearch] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
@@ -140,6 +142,31 @@ function PaperRequestsQueue() {
                     note: note.trim(),
                 }, { loading: 'Saving...', success });
                 if (data) list.mutate();
+            },
+        });
+    };
+
+    const handleGiveCopies = (request: PaperRequest) => {
+        openPromptDialog({
+            title: `Give Copies of ${request.title}`,
+            message: 'The copies go straight into the online player\'s inventory.',
+            placeholder: 'Player server ID',
+            noteLabel: 'Copies',
+            submitLabel: 'Give Copies',
+            required: true,
+            onSubmit: async (serverId, copies) => {
+                const targetSource = Number(serverId.trim());
+                const amount = Number(copies.trim() || '1');
+                if (!Number.isInteger(targetSource) || targetSource < 1 || !Number.isInteger(amount) || amount < 1) {
+                    txToast.error('Enter a server ID and a whole number of copies.');
+                    return;
+                }
+                await everfallAction('papers.spawnCopies', {
+                    requestId: request.id,
+                    expectedRevision: request.revision,
+                    targetSource,
+                    amount,
+                }, { loading: 'Giving copies...', success: 'Copies given.' });
             },
         });
     };
@@ -227,6 +254,9 @@ function PaperRequestsQueue() {
                                             Reject
                                         </Button>
                                     </>)}
+                                    {has('papers.spawnCopies') && (request.status === 'approved' || request.status === 'fulfilled') && (
+                                        <Button size="sm" variant="outline" onClick={() => handleGiveCopies(request)}>Give Copies</Button>
+                                    )}
                                 </TableCell>
                             </TableRow>
                         ))}
