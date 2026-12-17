@@ -44,8 +44,8 @@ export async function kick(ctx: ApiKeyCtx) {
 export async function message(ctx: ApiKeyCtx) {
     const player = target(ctx);
     const body = messageBodySchema.parse(ctx.request.body);
-    svc.messagePlayer(ctx.admin, player, body.message);
-    return sendData(ctx, { ok: true as const });
+    const ticket = await svc.messagePlayer(ctx.admin, player, body.message);
+    return sendData(ctx, { ok: true as const, ticket });
 };
 
 /** PUT /api/v1/players/:license/whitelist  (players.whitelist) */

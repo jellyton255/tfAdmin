@@ -187,7 +187,7 @@ export const MCP_TOOLS: ToolDefinition[] = [
     {
         name: 'tfadmin_players_message',
         title: 'Message Player',
-        description: 'Send a direct message to an online player by license.',
+        description: 'Message a player by license. Opens a Staff Contact ticket the player answers in game or on the ticket portal; the player may be offline.',
         scopes: ['players.direct_message'],
         input: { ...licenseParamSchema.shape, ...messageBodySchema.shape },
         annotations: write,

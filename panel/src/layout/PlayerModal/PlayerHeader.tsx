@@ -20,7 +20,7 @@ import { useContentRefresh } from "@/hooks/pages";
 import { useCloseAllSheets } from "@/hooks/sheets";
 import { useEverfallPermissions, useEverfallRequest } from "@/hooks/everfall";
 import { tsToLocaleDateTimeString } from "@/lib/dateTime";
-import type { GenericApiOkResp } from "@shared/genericApiTypes";
+import type { ApiToastResp, GenericApiErrorResp, GenericApiOkResp } from "@shared/genericApiTypes";
 import type { EverfallPlayerScreenshot } from "@shared/everfallApiTypes";
 import type { PlayerModalPlayerData } from "@shared/playerApiTypes";
 import { compactDuration, dateFormatter, Pill, type Tone } from "./parts";
@@ -132,7 +132,7 @@ export default function PlayerHeader({ playerRef, player, serverTime, tagSuggest
     const refreshContent = useContentRefresh();
     const [screenshotUrl, setScreenshotUrl] = useState<string | null>(null);
 
-    const playerMessageApi = useBackendApi<GenericApiOkResp>({ method: 'POST', path: `/player/message` });
+    const playerMessageApi = useBackendApi<ApiToastResp | GenericApiErrorResp>({ method: 'POST', path: `/player/message` });
     const playerKickApi = useBackendApi<GenericApiOkResp>({ method: 'POST', path: `/player/kick` });
     const playerWarnApi = useBackendApi<GenericApiOkResp>({ method: 'POST', path: `/player/warn` });
     const playerWhitelistApi = useBackendApi<GenericApiOkResp>({ method: 'POST', path: `/player/whitelist` });
@@ -171,7 +171,12 @@ export default function PlayerHeader({ playerRef, player, serverTime, tagSuggest
                 data: { message: input },
                 genericHandler: { successMsg: 'Direct message sent.' },
                 toastLoadingMessage: 'Sending direct message...',
-                success: closeOnSuccess,
+                success: (data) => {
+                    if ('type' in data && data.type === 'success') {
+                        closeModal();
+                        closeAllSheets();
+                    }
+                },
             }),
         });
     }
@@ -463,7 +468,7 @@ export default function PlayerHeader({ playerRef, player, serverTime, tagSuggest
 
             <div className="flex flex-wrap items-center gap-2 lg:mr-10 lg:shrink-0 xl:flex-nowrap">
                 <KeyGroup tone="danger" keys={[
-                    hasPerm('players.direct_message') && { label: 'Direct Message', icon: PiChatCircleText, onClick: handleDm, disabled: !player.isConnected, reason: offlineReason },
+                    hasPerm('players.direct_message') && { label: 'Direct Message', icon: PiChatCircleText, onClick: handleDm },
                     hasPerm('players.warn') && { label: 'Warn', icon: PiWarning, onClick: handleWarn },
                     hasPerm('players.kick') && { label: 'Kick', icon: PiSignOut, onClick: handleKick, disabled: !player.isConnected, reason: offlineReason },
                     hasPerm('players.ban') && { label: 'Ban', icon: PiGavel, onClick: () => onOpenSection('ban') },

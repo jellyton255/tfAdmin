@@ -1,6 +1,6 @@
 const modulename = 'WebServer:PlayerActions';
 import playerResolver from '@lib/player/playerResolver';
-import { GenericApiResp } from '@shared/genericApiTypes';
+import { ApiToastResp, GenericApiResp } from '@shared/genericApiTypes';
 import { PlayerClass, ServerPlayer } from '@lib/player/playerClasses';
 import { anyUndefined, calcExpirationFromDuration } from '@lib/misc';
 import consoleFactory from '@lib/console';
@@ -9,7 +9,7 @@ import { SYM_CURRENT_MUTEX } from '@lib/symbols';
 import { z } from 'zod';
 import { shortenId } from '@shared/utils';
 import { summarizeIdsArray } from '@lib/player/idUtils';
-import { addSanctionNote, buildBanKickMessage, recordKick, resolvePresetId, setPlayerTags, unwatchPlayer, watchPlayer } from '@modules/ApiServer/services/playerActions';
+import { addSanctionNote, buildBanKickMessage, messagePlayer, recordKick, resolvePresetId, setPlayerTags, unwatchPlayer, watchPlayer } from '@modules/ApiServer/services/playerActions';
 import { movePlayerNoteToAction } from '@modules/ApiServer/services/actionNotes';
 import { presetRuleUrl } from '@lib/presetRule';
 const console = consoleFactory(modulename);
@@ -77,7 +77,7 @@ export default async function PlayerActions(ctx: AuthedCtx) {
     }
     const action = ctx.params.action;
     const { mutex, netid, license } = ctx.query;
-    const sendTypedResp = (data: GenericApiResp) => ctx.send(data);
+    const sendTypedResp = (data: GenericApiResp | ApiToastResp) => ctx.send(data);
 
     //Finding the player
     let player;
@@ -467,7 +467,7 @@ async function handleRemoveIds(ctx: AuthedCtx, player: PlayerClass): Promise<Gen
 /**
  * Handle Direct Message Action
  */
-async function handleDirectMessage(ctx: AuthedCtx, player: PlayerClass): Promise<GenericApiResp> {
+async function handleDirectMessage(ctx: AuthedCtx, player: PlayerClass): Promise<GenericApiResp | ApiToastResp> {
     //Checking request
     if (anyUndefined(
         ctx.request.body,
@@ -485,27 +485,11 @@ async function handleDirectMessage(ctx: AuthedCtx, player: PlayerClass): Promise
         return { error: 'You don\'t have permission to execute this action.' };
     }
 
-    //Validating server & player
-    if (!txCore.fxRunner.child?.isAlive) {
-        return { error: 'The server is not running.' };
-    }
-    if (!(player instanceof ServerPlayer) || !player.isConnected) {
-        return { error: 'This player is not connected to the server.' };
-    }
-
     try {
-        ctx.admin.logAction(`DM to "${player.displayName}": ${message}`);
-
-        // Dispatch `txAdmin:events:playerDirectMessage`
-        txCore.fxRunner.sendEvent('playerDirectMessage', {
-            target: player.netid,
-            author: ctx.admin.name,
-            message,
-        });
-
-        return { success: true };
+        const ticket = await messagePlayer(ctx.admin, player, message);
+        return { type: 'success', md: true, msg: `Message sent on ticket [#${ticket.number}](${ticket.url}).` };
     } catch (error) {
-        return { error: `Failed to save dm player: ${(error as Error).message}` };
+        return { error: (error as Error).message };
     }
 }
 

@@ -48,7 +48,7 @@ const makePlayers = (): DatabasePlayerType[] => [
         displayName: 'Alice', pureName: 'alice', playTime: 10, tsLastConnection: nowSec(), tsJoined: nowSec() - 10,
     },
     {
-        license: LIC_OFF, ids: [`license:${LIC_OFF}`], hwids: [],
+        license: LIC_OFF, ids: [`license:${LIC_OFF}`, 'discord:222222222222222222'], hwids: [],
         displayName: 'Bob', pureName: 'bob', playTime: 5, tsLastConnection: nowSec() - 500, tsJoined: nowSec() - 600,
     },
 ];
@@ -108,7 +108,7 @@ beforeAll(async () => {
             getAdminPublicName: (name: string) => `public(${name})`,
             getAdminByName: (name: string) => (name.trim().toLowerCase() === 'juliantx' ? { name: 'JulianTx', providers: { discord: { id: '111111111111111111' } } } : false),
             getAdminByIdentifiers: (ids: string[]) => {
-                if (ids.includes('discord:111111111111111111')) return { name: 'JulianTx', master: false, permissions: ['players.ban', 'players.warn'] };
+                if (ids.includes('discord:111111111111111111')) return { name: 'JulianTx', master: false, permissions: ['players.ban', 'players.warn', 'players.direct_message'] };
                 if (ids.includes('discord:333333333333333333')) return { name: 'Helper', master: false, permissions: ['players.warn'] };
                 if (ids.includes('fivem:7')) return { name: 'Owner', master: true, permissions: [] };
                 return false;
@@ -337,9 +337,6 @@ describe('player moderation', () => {
         expect(kickOffline.status).toBe(409);
         expect(kickOffline.json.error.code).toBe('PLAYER_OFFLINE');
 
-        const dm = await call('POST', `/api/v1/players/${LIC_ON}/message`, { message: 'hello' });
-        expect(dm.status).toBe(200);
-        expect(lastEvent('playerDirectMessage')).toMatchObject({ target: 3, message: 'hello' });
         expect((await call('POST', `/api/v1/players/${LIC_ON}/message`, { message: 'hi' }, kickOnlyToken)).status).toBe(403);
     });
 
@@ -763,6 +760,21 @@ describe('everfall actions', () => {
         expect(refused.json.error).toMatchObject({ code: 'GAME_REFUSED', message: 'You need the Teleport permission.' });
     });
 
+    it('sends a direct message as a staff contact ticket, even to an offline player', async () => {
+        gameReply = { ok: true, data: { ticketId: 't1', number: 42, url: 'https://everfallcommunity.com/tickets/network/staff?ticket=t1', audit: 'Messaged Bob on ticket #42: hello there' } };
+
+        const dm = await call('POST', `/api/v1/players/${LIC_OFF}/message`, { message: 'hello there' }, undefined, JULIAN);
+        expect(dm.status).toBe(200);
+        expect(dm.json.data).toEqual({ ok: true, ticket: { number: 42, url: 'https://everfallcommunity.com/tickets/network/staff?ticket=t1' } });
+        expect(gameRequests[0].body).toMatchObject({ operation: 'player.message', payload: { discordId: '222222222222222222', playerName: 'Bob', message: 'hello there' } });
+        expect(adminLog.at(-1)).toBe('JulianTx: Messaged Bob on ticket #42: hello there');
+
+        //The online fixture player has no Discord identifier
+        const noDiscord = await call('POST', `/api/v1/players/${LIC_ON}/message`, { message: 'hello there' }, undefined, JULIAN);
+        expect(noDiscord.json.error).toMatchObject({ code: 'GAME_REFUSED', message: 'This player has no linked Discord account.' });
+        expect(gameRequests).toHaveLength(1);
+    });
+
     it('needs the scope, a staff actor with Discord, a running server and a valid operation', async () => {
         const token = (await apiServer.keyStore.create({ name: 'Everfall Bot', permissions: ['everfall'] }, 'test')).token;
         const plain = (await apiServer.keyStore.create({ name: 'Everfall Reader', permissions: ['players.warn'] }, 'test')).token;
@@ -776,6 +788,7 @@ describe('everfall actions', () => {
 
         runnerState.alive = false;
         expect((await call('POST', '/api/v1/everfall/staff.permissions', {}, token, JULIAN)).status).toBe(503);
+        expect((await call('POST', `/api/v1/players/${LIC_OFF}/message`, { message: 'hello there' }, undefined, JULIAN)).status).toBe(503);
         expect(gameRequests).toHaveLength(0);
     });
 });

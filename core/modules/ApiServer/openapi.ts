@@ -472,8 +472,12 @@ const paths: Record<string, Schema> = {
     },
     '/players/{license}/message': {
         post: op({
-            tag: 'Moderation', summary: 'Direct message an online player', permission: 'players.direct_message', params: [licenseParam],
-            body: obj({ message: str({ maxLength: 2048 }) }), response: ref('Ok'), errors: [404, 503],
+            tag: 'Moderation', summary: 'Message a player', permission: 'players.direct_message', params: [licenseParam],
+            description: 'Opens a Staff Contact ticket from the staff member to the player, who reads and answers it in the game or on the ticket portal. '
+                + 'The player does not need to be online, but needs a linked Discord account. Needs a staff actor.',
+            body: obj({ message: str({ maxLength: 2048 }) }),
+            response: obj({ ok: { type: 'boolean', const: true }, ticket: obj({ number: { type: 'integer' }, url: str() }) }),
+            errors: [404, 422, 503],
         }),
     },
     '/players/{license}/whitelist': {

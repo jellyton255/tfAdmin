@@ -1264,8 +1264,8 @@
     },
     "/players/{license}/message": {
       "post": {
-        "summary": "Direct message an online player",
-        "description": "Requires the `players.direct_message` scope.",
+        "summary": "Message a player",
+        "description": "Opens a Staff Contact ticket from the staff member to the player, who reads and answers it in the game or on the ticket portal. The player does not need to be online, but needs a linked Discord account. Needs a staff actor.\n\nRequires the `players.direct_message` scope.",
         "tags": [
           "Moderation"
         ],
@@ -1313,7 +1313,34 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/Ok"
+                      "type": "object",
+                      "properties": {
+                        "ok": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "ticket": {
+                          "type": "object",
+                          "properties": {
+                            "number": {
+                              "type": "integer"
+                            },
+                            "url": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "number",
+                            "url"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "ok",
+                        "ticket"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -1335,6 +1362,9 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/GameRefused"
           },
           "429": {
             "$ref": "#/components/responses/RateLimited"

@@ -10,6 +10,10 @@ import { normalizeTags } from '@lib/player/playerTags';
 import type { ApiActionRecord } from '@shared/apiV1Types';
 import { addActionNote, type NoteWriter } from './actionNotes';
 import { presetRuleUrl } from '@lib/presetRule';
+import { runEverfallAsAdmin } from '@lib/everfall';
+import { z } from 'zod';
+
+const messageTicketSchema = z.object({ number: z.number(), url: z.string().url() });
 
 /**
  * Player moderation service used by the public API.
@@ -202,18 +206,27 @@ export const kickPlayer = (admin: AuthedAdmin, player: PlayerClass, reasonInput?
 };
 
 
-export const messagePlayer = (admin: AuthedAdmin, player: PlayerClass, messageInput: string) => {
+export const messagePlayer = async (admin: AuthedAdmin, player: PlayerClass, messageInput: string) => {
     const message = messageInput.trim();
     if (!message.length) {
         throw new ApiError(400, 'VALIDATION_ERROR', 'Cannot send a DM with an empty message.', { field: 'message' });
     }
-    const online = requireOnline(player);
-    admin.logAction(`DM to "${online.displayName}": ${message}`);
-    txCore.fxRunner.sendEvent('playerDirectMessage', {
-        target: online.netid,
-        author: admin.name,
+    const discordId = player.allIdentifiers.find((id) => id.startsWith('discord:'))?.slice(8);
+    if (!discordId) {
+        throw new ApiError(422, 'GAME_REFUSED', 'This player has no linked Discord account.');
+    }
+    if (!txCore.fxRunner.child?.isAlive) {
+        throw new ApiError(503, 'SERVER_OFFLINE', 'The game server is not running.');
+    }
+    const result = await runEverfallAsAdmin(admin, 'player.message', {
+        discordId,
+        playerName: player.displayName,
         message,
     });
+    if (!result.ok) {
+        throw new ApiError(422, 'GAME_REFUSED', result.error);
+    }
+    return messageTicketSchema.parse(result.data);
 };
 
 
