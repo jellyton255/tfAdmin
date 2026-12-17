@@ -152,6 +152,83 @@ function PlayersSection() {
     );
 }
 
+// The in-game /deleteEntitiesAtCoords and /deleteQuipAccount commands are restricted by rank.
+const CLEANUP_RANKS = ['everfall.snrmanagement', 'everfall.god'];
+const QUIP_RANKS = ['everfall.admin', ...CLEANUP_RANKS];
+
+function CleanupSection() {
+    const { has, data } = useEverfallPermissions();
+    const everfallAction = useEverfallAction();
+    const [coords, setCoords] = useState('');
+    const [radius, setRadius] = useState('50');
+    if (!has('world.cleanupArea') || !CLEANUP_RANKS.includes(data?.rank ?? '')) return null;
+
+    const parts = coords.trim().split(/[\s,]+/).map(Number);
+    const radiusValue = Number(radius);
+    const valid = parts.length === 3 && parts.every(Number.isFinite)
+        && Number.isFinite(radiusValue) && radiusValue >= 1 && radiusValue <= 500;
+
+    const handleCleanup = async (event: React.FormEvent) => {
+        event.preventDefault();
+        if (!valid) return;
+        const [x, y, z] = parts;
+        await everfallAction<{ audit: string }>('world.cleanupArea', { x, y, z, radius: radiusValue }, {
+            loading: 'Clearing area...',
+            success: 'Area cleared.',
+        });
+    };
+
+    return (
+        <AllowlistSection title="Area Cleanup" isLoading={false} emptyMessage={null}>
+            <form onSubmit={handleCleanup}>
+                <WorldRow label="Coordinates">
+                    <Input className="h-8 w-56 font-mono" placeholder="215.8 -810.1 30.7" value={coords} onChange={(event) => setCoords(event.target.value)} />
+                    <Input className="h-8 w-20 font-mono" inputMode="numeric" aria-label="Radius in meters" value={radius} onChange={(event) => setRadius(event.target.value)} />
+                    <Button size="sm" variant="outline-destructive" type="submit" disabled={!valid}>Clear Area</Button>
+                </WorldRow>
+            </form>
+        </AllowlistSection>
+    );
+}
+
+function QuipSection() {
+    const { has, data } = useEverfallPermissions();
+    const openConfirmDialog = useOpenConfirmDialog();
+    const everfallAction = useEverfallAction();
+    const [username, setUsername] = useState('');
+    if (!has('phone.deleteQuipAccount') || !QUIP_RANKS.includes(data?.rank ?? '')) return null;
+
+    const handleDelete = (event: React.FormEvent) => {
+        event.preventDefault();
+        const handle = username.trim();
+        if (!handle) return;
+        openConfirmDialog({
+            title: `Delete the Quip Account ${handle}?`,
+            message: 'This cannot be undone.',
+            actionLabel: 'Delete Account',
+            confirmBtnVariant: 'destructive',
+            onConfirm: async () => {
+                const done = await everfallAction('phone.deleteQuipAccount', { username: handle }, {
+                    loading: 'Deleting account...',
+                    success: `Deleted the Quip account ${handle}.`,
+                });
+                if (done) setUsername('');
+            },
+        });
+    };
+
+    return (
+        <AllowlistSection title="Quip" isLoading={false} emptyMessage={null}>
+            <form onSubmit={handleDelete}>
+                <WorldRow label="Delete Account">
+                    <Input className="h-8 w-56" placeholder="Username" value={username} onChange={(event) => setUsername(event.target.value)} />
+                    <Button size="sm" variant="outline-destructive" type="submit" disabled={!username.trim()}>Delete</Button>
+                </WorldRow>
+            </form>
+        </AllowlistSection>
+    );
+}
+
 export default function WorldPage() {
     return (
         <div className="flex flex-col w-full gap-4 pb-4 [&>header]:mb-0">
@@ -159,6 +236,8 @@ export default function WorldPage() {
             <div className="flex flex-col gap-4 px-2 md:px-0">
                 <AtmosphereSection />
                 <PlayersSection />
+                <CleanupSection />
+                <QuipSection />
             </div>
         </div>
     );

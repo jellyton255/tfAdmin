@@ -4,6 +4,7 @@ import {
     PiBowlFood, PiCamera, PiChatCircleText, PiCpu, PiCrown, PiDiscordLogo, PiEye, PiEyeSlash,
     PiFirstAidKit, PiFlowerLotus, PiGavel, PiGift, PiHeartbeat, PiKey, PiNotePencil, PiShieldCheck, PiSignOut,
     PiSnowflake, PiSparkle, PiSun, PiTag, PiUserSwitch, PiWarning, PiX,
+    PiArrowUUpLeft, PiArrowsInSimple, PiBeerBottle, PiCar, PiDrop, PiFire, PiMapPin, PiPawPrint, PiWrench,
 } from "react-icons/pi";
 import { useLocation, useRoute } from "wouter";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,15 @@ import { compactDuration, dateFormatter, Pill, type Tone } from "./parts";
 export type PlayerSection = 'overview' | 'history' | 'notes' | 'linked' | 'ids' | 'ban';
 
 const itemPattern = /^(\S+)(?:\s+(\d+))?$/;
+const coordsPattern = /^\s*(-?\d+(?:\.\d+)?)[\s,]+(-?\d+(?:\.\d+)?)[\s,]+(-?\d+(?:\.\d+)?)\s*$/;
+const vehiclePattern = /^([A-Za-z0-9_]{1,64})(?:\s+(max))?$/i;
+// ef_administration shared/vehicle_spawn_options.lua: every field is required once any is sent.
+const maxSpawnOptions = {
+    fuelLevel: 100, preset: 'max', engine: 4, brakes: 4, transmission: 4, suspension: 4, armor: 4,
+    turbo: true, giveKeys: true, warpIntoVehicle: true,
+};
+// Ranks whose in-game commands cover vehicle repair and cleaning for another player.
+const vehicleFixRanks = ['everfall.snrmanagement', 'everfall.god'];
 
 type KeyDef = {
     label: string;
@@ -112,7 +122,7 @@ type PlayerHeaderProps = {
 
 export default function PlayerHeader({ playerRef, player, serverTime, tagSuggestions, onOpenSection, refreshModalData }: PlayerHeaderProps) {
     const { hasPerm } = useAdminPerms();
-    const { can } = useEverfallPermissions();
+    const { can, has, data: everfallStaff } = useEverfallPermissions();
     const everfallRequest = useEverfallRequest();
     const openPromptDialog = useOpenPromptDialog();
     const closeModal = useClosePlayerModal();
@@ -292,6 +302,70 @@ export default function PlayerHeader({ playerRef, player, serverTime, tagSuggest
         return can(permission) && { label, icon, onClick, disabled: !isLive, reason: offlineReason };
     }
 
+    /** A live key for an operation older servers lack; `allowed` replaces the permission check when given. */
+    function newLiveKey(label: string, icon: IconType, operation: string, allowed: boolean, onClick: () => void): KeyDef | false {
+        return has(operation) && allowed && { label, icon, onClick, disabled: !isLive, reason: offlineReason };
+    }
+    const canFixVehicles = vehicleFixRanks.includes(everfallStaff?.rank ?? '');
+
+    function handleTeleport() {
+        openPromptDialog({
+            title: `Teleport ${player.displayName}`,
+            message: 'Type the X, Y and Z coordinates. Send Back returns them.',
+            placeholder: '215.8 -810.1 30.7',
+            submitLabel: 'Teleport',
+            required: true,
+            onSubmit: (input) => {
+                const match = coordsPattern.exec(input);
+                if (!match) {
+                    txToast.warning('Type three numbers: X, Y and Z.');
+                    return;
+                }
+                const [x, y, z] = match.slice(1).map(Number);
+                runLive('player.teleport', { x, y, z }, 'Teleporting...', 'Player teleported.');
+            },
+        });
+    }
+
+    function handleBring() {
+        openPromptDialog({
+            title: `Bring ${player.displayName} to Another Player`,
+            message: 'Type the server ID of the player to bring them to. Send Back returns them.',
+            placeholder: 'Server ID',
+            submitLabel: 'Bring',
+            required: true,
+            onSubmit: (input) => {
+                const toServerId = Number(input.trim());
+                if (!Number.isInteger(toServerId) || toServerId < 1) {
+                    txToast.warning('Type a server ID.');
+                    return;
+                }
+                runLive('player.bring', { toServerId }, 'Bringing...', 'Player brought.');
+            },
+        });
+    }
+
+    function handleSpawnVehicle() {
+        openPromptDialog({
+            title: `Spawn a Vehicle for ${player.displayName}`,
+            message: 'Type the model, then "max" for full upgrades.',
+            placeholder: 'adder max',
+            submitLabel: 'Spawn',
+            required: true,
+            onSubmit: (input) => {
+                const match = vehiclePattern.exec(input.trim());
+                if (!match) {
+                    txToast.warning('Type the vehicle model, then an optional "max".');
+                    return;
+                }
+                runLive('player.spawnVehicle', {
+                    vehicle: match[1].toLowerCase(),
+                    ...(match[2] ? { spawnOptions: maxSpawnOptions } : {}),
+                }, 'Spawning vehicle...', 'Vehicle spawned.');
+            },
+        });
+    }
+
     function handleGiveItem() {
         openPromptDialog({
             title: `Give Item to ${player.displayName}`,
@@ -405,9 +479,20 @@ export default function PlayerHeader({ playerRef, player, serverTime, tagSuggest
                     liveKey('Freeze', PiSnowflake, 'Teleport', () => runLive('player.freeze', { frozen: true }, 'Freezing...', 'Player frozen.')),
                     liveKey('Unfreeze', PiSun, 'Teleport', () => runLive('player.freeze', { frozen: false }, 'Unfreezing...', 'Player unfrozen.')),
                     liveKey('Set Model', PiUserSwitch, 'PlayerState', handleSetModel),
+                    newLiveKey('Teleport', PiMapPin, 'player.teleport', can('Teleport'), handleTeleport),
+                    newLiveKey('Bring to Player', PiArrowsInSimple, 'player.bring', can('Teleport'), handleBring),
+                    newLiveKey('Send Back', PiArrowUUpLeft, 'player.sendBack', can('Teleport'), () => runLive('player.sendBack', {}, 'Sending back...', 'Player sent back.')),
                 ]} />
                 <KeyGroup tone="warning" keys={[
                     liveKey('Give Item', PiGift, 'SpawnItemsVehicles', handleGiveItem),
+                    newLiveKey('Spawn Vehicle', PiCar, 'player.spawnVehicle', can('SpawnItemsVehicles'), handleSpawnVehicle),
+                    newLiveKey('Repair Vehicle', PiWrench, 'player.repairVehicle', canFixVehicles, () => runLive('player.repairVehicle', {}, 'Repairing...', 'Vehicle repaired.')),
+                    newLiveKey('Clean Vehicle', PiDrop, 'player.cleanVehicle', canFixVehicles, () => runLive('player.cleanVehicle', {}, 'Cleaning...', 'Vehicle cleaned.')),
+                ]} />
+                <KeyGroup tone="danger" keys={[
+                    newLiveKey('Make Drunk', PiBeerBottle, 'player.troll', can('Troll'), () => runLive('player.troll', { kind: 'drunk' }, 'Sending...', 'Player made drunk.')),
+                    newLiveKey('Set on Fire', PiFire, 'player.troll', can('Troll'), () => runLive('player.troll', { kind: 'setOnFire' }, 'Sending...', 'Player set on fire.')),
+                    newLiveKey('Wild Animal', PiPawPrint, 'player.troll', can('Troll'), () => runLive('player.troll', { kind: 'wildAttack' }, 'Sending...', 'Wild animal sent.')),
                 ]} />
                 <KeyGroup tone="neutral" keys={[
                     liveKey('Take Screenshot', PiCamera, 'Punishments', handleScreenshot),
