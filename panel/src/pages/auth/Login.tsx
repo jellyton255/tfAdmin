@@ -9,7 +9,6 @@ import { useAuth } from '@/hooks/auth';
 import { useLocation } from "wouter";
 import { fetchWithTimeout } from '@/hooks/fetch';
 import { processFetchError } from './errors';
-import { ServerGlowIcon } from '@/components/serverIcon';
 import { LocalStorageKey } from '@/lib/localStorage';
 import { browserSupportsWebAuthnAutofill, startAuthentication, WebAuthnAbortService } from '@simplewebauthn/browser';
 import { canUsePasskeys, isPasskeyPromptDismissed, PasskeyLoginOptionsResp, signalUnknownPasskey } from '@/lib/passkeys';
@@ -23,7 +22,7 @@ function HeaderNoServer() {
                 {/* Unconfigured Server */}
                 {/* Server Not Configured */}
                 {/* Server Not Yet Configured */}
-                Welcome to txAdmin!
+                Welcome to tfAdmin!
             </div>
             <div className="text-sm xs:text-base font-normal tracking-wide text-muted-foreground">
                 {/* please login to set it up */}
@@ -33,28 +32,6 @@ function HeaderNoServer() {
         </div>
     )
 }
-
-function HeaderServerInfo() {
-    const server = window.txConsts.server;
-    if (!server || !server.name || (!server.game && !server.icon)) {
-        return <HeaderNoServer />;
-    }
-    return (<>
-        <ServerGlowIcon
-            iconFilename={server.icon}
-            serverName={server.name}
-        />
-        <div className="grow xs:h-full flex flex-col xs:justify-between">
-            <div className="text-xl xs:text-2xl font-semibold line-clamp-1">
-                {server.name}
-            </div>
-            <div className="text-sm xs:text-base text-muted-foreground">
-                Login to continue
-            </div>
-        </div>
-    </>)
-}
-
 
 export enum LogoutReasonHash {
     NONE = '',
@@ -242,12 +219,12 @@ export default function Login() {
             onSubmit={(e) => { e.preventDefault(); handleLogin();}}
             className='w-full rounded-[inherit]'
         >
-            <CardHeader className="rounded-t-[inherit]">
+            {!window.txConsts.server?.name && <CardHeader className="rounded-t-[inherit] border-b">
                 <CardTitle className="h-14 xs:h-16 flex flex-row justify-center items-center gap-4">
-                    <HeaderServerInfo />
+                    <HeaderNoServer />
                 </CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col pt-4 gap-4 border-t rounded-b-[inherit] bg-card">
+            </CardHeader>}
+            <CardContent className="flex flex-col pt-6 gap-4">
                 {/* Error message */}
                 {errorMessage && <div className="text-center text-sm whitespace-pre-wrap text-destructive-inline">
                     {errorMessage}
