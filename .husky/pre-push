@@ -1,7 +1,8 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/usr/bin/env sh
+# Husky runs hooks with sh, so this stays POSIX.
+set -eu
 input=$(cat)
 # The host-wide Everfall commit format check for every commit being pushed, on servers that have it.
-if [[ -x /etc/everfall-git-hooks/pre-push ]]; then /etc/everfall-git-hooks/pre-push "$@" <<< "$input"; fi
+if [ -x /etc/everfall-git-hooks/pre-push ]; then printf '%s\n' "$input" | /etc/everfall-git-hooks/pre-push "$@"; fi
 # Upstream's branch check needs bun, which only some accounts on the server have.
-if command -v bun >/dev/null; then exec bun run "$(dirname "$0")/pre-push.ts" "$@" <<< "$input"; fi
+if command -v bun >/dev/null; then printf '%s\n' "$input" | bun run "$(dirname "$0")/pre-push.ts" "$@"; fi
