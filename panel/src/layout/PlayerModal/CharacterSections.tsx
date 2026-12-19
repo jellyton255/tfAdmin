@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { useEverfallQuery } from "@/hooks/everfall";
 import GenericSpinner from "@/components/GenericSpinner";
@@ -8,12 +8,11 @@ import type {
     EverfallCharacterSection,
     EverfallCharacterSectionName,
     EverfallCharacterSectionSource,
-    EverfallCharacterWallet,
 } from "@shared/everfallApiTypes";
 
 
 /** The views of a character: the saved vehicles and inventory, then ef_administration's sections. */
-export type CharacterView = 'vehicles' | 'inventory' | Exclude<EverfallCharacterSectionName, 'vehicles'> | 'wallet' | 'audit';
+export type CharacterView = 'vehicles' | 'inventory' | Exclude<EverfallCharacterSectionName, 'vehicles'> | 'wallet' | 'audit' | 'account';
 
 const sectionViews: { view: CharacterView; label: string; permission: string | null }[] = [
     { view: 'vehicles', label: 'Vehicles', permission: null },
@@ -25,6 +24,7 @@ const sectionViews: { view: CharacterView; label: string; permission: string | n
     { view: 'mdt', label: 'MDT', permission: 'ViewCharacterConnectedData' },
     { view: 'progression', label: 'Progression', permission: 'ViewCharacterConnectedData' },
     { view: 'wallet', label: 'Wallet', permission: 'ViewCharacterConnectedData' },
+    { view: 'account', label: 'Account', permission: null },
     { view: 'audit', label: 'Change Log', permission: 'ViewCharacters' },
 ];
 
@@ -36,7 +36,7 @@ const dateTimeFormatter = new Intl.DateTimeFormat('en-US', {
 const numberFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 4 });
 
 /** camelCase or snake_case keys as Title Case labels. */
-function keyLabel(key: string) {
+export function keyLabel(key: string) {
     return key
         .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
         .replace(/[_-]+/g, ' ')
@@ -48,7 +48,7 @@ function isDateKey(key: string) {
     return /(At|On|Date|Updated|Created)$/.test(key) || key.startsWith('date');
 }
 
-function formatValue(key: string, value: unknown) {
+export function formatValue(key: string, value: unknown) {
     if (value === null || value === undefined || value === '') return '—';
     if (typeof value === 'boolean') return value ? 'Yes' : 'No';
     if (typeof value === 'number') {
@@ -90,10 +90,7 @@ export function CharacterViewTabs({ view, onViewChange, can }: {
     );
 }
 
-function SourceTable({ source, rowAction }: {
-    source: EverfallCharacterSectionSource;
-    rowAction?: (row: Record<string, unknown>) => ReactNode;
-}) {
+function SourceTable({ source }: { source: EverfallCharacterSectionSource }) {
     // Lua sends an empty table for a source with no rows, which may arrive as {}.
     const rows = Array.isArray(source.rows) ? source.rows : [];
     // Each source has its own columns; take them from every row in order of appearance.
@@ -116,7 +113,6 @@ function SourceTable({ source, rowAction }: {
                                     {keyLabel(key)}
                                 </th>
                             ))}
-                            {rowAction && <th />}
                         </tr></thead>
                         <tbody>
                             {rows.map((row, index) => (
@@ -129,7 +125,6 @@ function SourceTable({ source, rowAction }: {
                                             </td>
                                         );
                                     })}
-                                    {rowAction && <td className="border-t px-4 py-1.5 text-right">{rowAction(row)}</td>}
                                 </tr>
                             ))}
                         </tbody>
@@ -140,11 +135,7 @@ function SourceTable({ source, rowAction }: {
     );
 }
 
-export function CharacterSectionView({ citizenId, section, rowAction }: {
-    citizenId: string;
-    section: EverfallCharacterSectionName;
-    rowAction?: (source: EverfallCharacterSectionSource, row: Record<string, unknown>) => ReactNode;
-}) {
+export function CharacterSectionView({ citizenId, section }: { citizenId: string; section: EverfallCharacterSectionName }) {
     const [page, setPage] = useState(1);
     const query = useEverfallQuery<EverfallCharacterSection>('character.section', { citizenId, section, page });
 
@@ -160,11 +151,7 @@ export function CharacterSectionView({ citizenId, section, rowAction }: {
     return (
         <div className="flex flex-col">
             {adapters.map((source) => (
-                <SourceTable
-                    key={source.id}
-                    source={source}
-                    rowAction={rowAction && ((row) => rowAction(source, row))}
-                />
+                <SourceTable key={source.id} source={source} />
             ))}
             {(page > 1 || hasMore) && (
                 <div className="flex items-center justify-end gap-2 border-t px-4 py-2 text-xs">
@@ -178,36 +165,6 @@ export function CharacterSectionView({ citizenId, section, rowAction }: {
                 </div>
             )}
         </div>
-    );
-}
-
-export function CharacterWalletView({ citizenId }: { citizenId: string }) {
-    const query = useEverfallQuery<EverfallCharacterWallet>('character.wallet', { citizenId });
-
-    if (query.error) {
-        return <p className="px-4 py-6 text-center text-sm text-muted-foreground">{errorText(query.error)}</p>;
-    }
-    if (!query.data) {
-        return <div className="py-6"><GenericSpinner msg="Loading Wallet..." /></div>;
-    }
-    const cards = Array.isArray(query.data.cards) ? query.data.cards : [];
-    if (!cards.length) {
-        return <p className="px-4 py-6 text-center text-sm text-muted-foreground">No cards in their wallets.</p>;
-    }
-    return (
-        <ul className="text-sm">
-            {cards.map((card, index) => (
-                <li key={`${card.slot}-${card.item}-${index}`} className="flex items-baseline justify-between gap-2 border-t px-4 py-2 first:border-t-0">
-                    <span className="truncate">{card.label}</span>
-                    <span className="shrink-0 text-muted-foreground">
-                        {[
-                            keyLabel(card.status),
-                            card.expiresAt ? `Expires ${dateTimeFormatter.format(card.expiresAt * 1000)}` : null,
-                        ].filter(Boolean).join(' · ')}
-                    </span>
-                </li>
-            ))}
-        </ul>
     );
 }
 

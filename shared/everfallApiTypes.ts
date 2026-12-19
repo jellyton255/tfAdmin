@@ -60,6 +60,9 @@ export type EverfallCharacterWallet = {
         status: string;
         issuedAt?: number;
         expiresAt?: number;
+        serial?: string;
+        /** A hosted portrait for identity cards and licenses. */
+        photoUrl?: string;
     }[];
 };
 
