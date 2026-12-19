@@ -34,6 +34,7 @@ const ansi16ColorsDark = {
 const baseColorsDark = {
     background: '#222326', //card bg
     foreground: '#F8F8F8', //primary
+    overviewRulerBorder: '#00000000', //xterm 6 draws this line on the ruler's left edge; it rejects 'transparent'
 }
 
 export const darkThemeColors: ITheme = {
@@ -68,6 +69,7 @@ const ansi256LightHex = ["#FFFFFF", "#00003E", "#000058", "#000072", "#00008C", 
 const baseColorsLight = {
     background: '#F0F1F4', //card bg
     foreground: '#16171B', //primary
+    overviewRulerBorder: '#00000000',
 }
 
 export const lightThemeColors: ITheme = {
