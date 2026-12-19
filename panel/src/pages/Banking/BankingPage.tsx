@@ -1,928 +1,468 @@
 import { useState } from "react";
-import { LandmarkIcon, XIcon } from "lucide-react";
+import { EllipsisIcon, EyeIcon, EyeOffIcon, LandmarkIcon, LockIcon, SearchIcon, SnowflakeIcon, Undo2Icon, UserPlusIcon } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useOpenPromptDialog } from "@/hooks/dialogs";
-import { useEverfallAction, useEverfallPermissions, useEverfallQuery } from "@/hooks/everfall";
+import { useEverfallPermissions, useEverfallQuery } from "@/hooks/everfall";
 import { cn } from "@/lib/utils";
 import AllowlistSection from "@/pages/Allowlist/AllowlistSection";
-import { CloseAccountDialog, MemberAccessDialog } from "./BankingDialogs";
+import { AccountListTab, AlertsTab, AuditTab, EconomyTab, HoldsTab, InvoicesTab, TransactionsTab } from "./bankingTabs";
+import {
+    AccountTile,
+    AddMemberDialog,
+    ChangeDialog,
+    CloseAccountDialog,
+    DirectionIcon,
+    Figure,
+    MemberAccessDialog,
+    Money,
+    PERMISSIONS,
+    PermissionMark,
+    StateChip,
+    freezeChange,
+    releaseChange,
+    removeMemberChange,
+    reverseChange,
+    trackChange,
+    type BankingChange,
+} from "./banking.parts";
+import {
+    PAGE_SIZE,
+    actionLabel,
+    formatAge,
+    formatDate,
+    moneyFormat,
+    titleCase,
+    type Account,
+    type AccountDetails,
+    type AccountType,
+    type Member,
+    type Overview,
+    type Page,
+} from "./banking.types";
 
 /**
- * Everfall: ef_banking's administration tools, run through ef_administration as the tfAdmin staff
- * member (banking.* operations in modules/tfadmin-bridge/sv_finances.lua).
- * Shapes follow ef_administration web/src/features/banking-management/types.ts.
+ * Direction A, Roster and Record: a narrow account roster on the left and the selected account's
+ * full record beside it, so balances, members, holds and activity never push the list away.
  */
-type BankingPage<T> = { items: T[]; page: number; pageSize: number; total: number };
-type BankingAccount = {
-    id: number;
-    iban: string;
-    name: string;
-    balance: number;
-    type: string;
-    isFrozen: boolean;
-    status: string;
-    ownerName?: string;
-    memberCount: number;
-    heldAmount: number;
-};
-type BankingMember = {
-    id: string;
-    identifier: string;
-    displayName?: string;
-    accessSource: string;
-    isOwner?: boolean;
-    canDeposit?: boolean;
-    canWithdraw?: boolean;
-    canTransfer?: boolean;
-    canExport?: boolean;
-    canControlMembers?: boolean;
-};
-type BankingTransaction = {
-    id: string;
-    accountIban?: string;
-    accountName?: string;
-    action: string;
-    amount: number;
-    description?: string;
-    direction?: 'credit' | 'debit';
-    reversedByTransactionId?: string;
-    reversesTransactionId?: string;
-    createdAt: string;
-};
-type BankingAccountDetails = {
-    account: BankingAccount;
-    members: BankingMember[];
-    recentTransactions: BankingTransaction[];
-};
-type BankingAlert = {
-    id: string;
-    accountIban?: string;
-    accountName?: string;
-    activity: string;
-    amount: number;
-    alertReasons?: string[];
-    reviewStatus: 'open' | 'acknowledged' | 'resolved';
-    createdAt: string;
-};
-type BankingHold = {
-    id: string;
-    accountIban?: string;
-    accountName?: string;
-    amount: number;
-    reason: string;
-    status: string;
-    createdAt: string;
-};
-type BankingLedgerPage = { items: BankingTransaction[]; total: number };
-type BankingTrackedAccount = {
-    id: string;
-    accountId: number;
-    iban: string;
-    accountName: string;
-    displayName?: string;
-    isFrozen: boolean;
-    createdAt?: string;
-};
-type BankingInvoice = {
-    id: number;
-    status: number;
-    amount: number;
-    description?: string;
-    issuedBy?: string;
-    recipientName?: string;
-    recipientIban?: string;
-    destinationName?: string;
-    destinationIban?: string;
-    createdAt: string;
-};
-type BankingKeysetPage<T> = { items: T[]; total: number; hasMore: boolean; nextCursor?: unknown };
-type BankingAuditEntry = {
-    id: string;
-    actorName?: string;
-    action: string;
-    targetIban?: string;
-    targetCitizenId?: string;
-    targetReference?: string;
-    reason?: string;
-    outcome: 'pending' | 'succeeded' | 'failed' | 'rejected';
-    errorCode?: string;
-    createdAt: string;
-};
-type BankingEconomy = {
-    snapshot: {
-        supply: { bank: number; cash: number; total: number; accounts: number; players: number };
-        flow: { transactionCount: number; creditAmount: number; debitAmount: number; mintAmount: number; burnAmount: number; netAmount: number };
-        topByBalance: { accountId: number; iban: string; name: string; ownerName?: string; balance: number }[];
-        concentration: { topOnePercentShare: number; topTenPercentShare: number };
-    };
-    generatedAt: string;
-};
-
-const PAGE_SIZE = 25;
-//Tabs with an operation only show on servers whose ef_administration has it
-const TABS: { key: string; label: string; operation?: string }[] = [
+const TABS: { key: string; label: string; operation?: string; count?: (overview: Overview['overview']) => number }[] = [
     { key: 'accounts', label: 'Accounts' },
-    { key: 'alerts', label: 'Alerts' },
-    { key: 'holds', label: 'Holds' },
+    { key: 'alerts', label: 'Alerts', count: (overview) => overview.openAlerts },
+    { key: 'holds', label: 'Holds', count: (overview) => overview.activeHolds },
     { key: 'transactions', label: 'Transactions' },
-    { key: 'frozen', label: 'Frozen', operation: 'banking.getFrozenAccounts' },
-    { key: 'tracked', label: 'Tracked', operation: 'banking.getTrackedAccounts' },
+    { key: 'frozen', label: 'Frozen', operation: 'banking.getFrozenAccounts', count: (overview) => overview.frozenAccounts },
+    { key: 'tracked', label: 'Tracked', operation: 'banking.getTrackedAccounts', count: (overview) => overview.trackedAccounts },
     { key: 'invoices', label: 'Invoices', operation: 'banking.getInvoices' },
     { key: 'economy', label: 'Economy', operation: 'banking.getEconomySnapshot' },
     { key: 'audit', label: 'Audit Trail', operation: 'banking.getAuditTrail' },
 ];
-const INVOICE_STATUSES: Record<number, string> = { 1: 'Unpaid', 2: 'Paid', 3: 'Declined', 4: 'Paid Late', 5: 'Cancelled' };
-const ALERT_REASON_LABELS: Record<string, string> = {
-    large_transaction: 'Large Transaction',
-    same_user_transfer: 'Same-Owner Transfer',
-    transaction_spam: 'Transaction Spam',
-};
-//New members can move money but not manage other members, as the in-game panel defaults
-const NEW_MEMBER_PERMISSIONS = {
-    canDeposit: true,
-    canWithdraw: true,
-    canTransfer: true,
-    canExport: false,
-    canControlMembers: false,
-};
+const TYPE_FILTERS: { value: AccountType | 'all'; label: string }[] = [
+    { value: 'all', label: 'All' },
+    { value: 'personal', label: 'Personal' },
+    { value: 'shared', label: 'Shared' },
+    { value: 'business', label: 'Business' },
+];
 
-const moneyFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-function formatDate(value: string) {
-    return new Date(value).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
-}
-function titleCase(value: string) {
-    return value.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
-
-
-/**
- * A change that needs a reason: asks for it, then runs the operation with a fresh idempotency key.
- */
-function useBankingChange(onDone: () => void) {
-    const openPromptDialog = useOpenPromptDialog();
-    const everfallAction = useEverfallAction();
-    return function bankingChange(options: {
-        title: string;
-        submitLabel: string;
-        operation: string;
-        payload: Record<string, unknown>;
-        success: string;
-        reasonKey?: 'reason' | 'note';
-    }) {
-        openPromptDialog({
-            title: options.title,
-            message: 'Enter the reason for this change. It is saved in the banking audit trail.',
-            placeholder: 'Reason',
-            submitLabel: options.submitLabel,
-            required: true,
-            onSubmit: async (reason) => {
-                const data = await everfallAction(options.operation, {
-                    ...options.payload,
-                    [options.reasonKey ?? 'reason']: reason.trim(),
-                    idempotencyKey: crypto.randomUUID(),
-                }, { loading: 'Saving...', success: options.success });
-                if (data) onDone();
-            },
-        });
-    };
-}
-
-function Pager({ page, total, onPage }: { page: number; total: number; onPage: (page: number) => void }) {
-    const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-    if (pages === 1) return null;
-    return (
-        <div className="flex items-center justify-end gap-2 px-4 py-2 border-t text-sm text-muted-foreground">
-            <span className="tabular-nums">Page {page} of {pages}</span>
-            <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</Button>
-            <Button size="sm" variant="outline" disabled={page >= pages} onClick={() => onPage(page + 1)}>Next</Button>
-        </div>
-    );
-}
-
-function Money({ amount, direction }: { amount: number; direction?: 'credit' | 'debit' }) {
-    return (
-        <span className={cn(
-            'tabular-nums',
-            direction === 'credit' && 'text-success-inline',
-            direction === 'debit' && 'text-destructive-inline',
-        )}>
-            {direction === 'debit' ? '-' : ''}{moneyFormat.format(amount)}
-        </span>
-    );
-}
-
-function ResultTable({ heads, children }: { heads: string[]; children: React.ReactNode }) {
-    return (
-        <div className="overflow-x-auto">
-            <Table>
-                <TableHeader>
-                    <TableRow className="hover:bg-transparent">
-                        {heads.map((head) => <TableHead key={head} className="whitespace-nowrap">{head}</TableHead>)}
-                    </TableRow>
-                </TableHeader>
-                <TableBody>{children}</TableBody>
-            </Table>
-        </div>
-    );
-}
-
-function TransactionRows({ transactions, canReverse, onReverse }: {
-    transactions: BankingTransaction[];
-    canReverse: boolean;
-    onReverse: (transaction: BankingTransaction) => void;
-}) {
-    return transactions.map((transaction) => (
-        <TableRow key={transaction.id}>
-            <TableCell className="whitespace-nowrap text-muted-foreground">{formatDate(transaction.createdAt)}</TableCell>
-            <TableCell>{transaction.accountName ?? transaction.accountIban ?? '--'}</TableCell>
-            <TableCell>{titleCase(transaction.action)}</TableCell>
-            <TableCell className="max-w-72 truncate">{transaction.description ?? '--'}</TableCell>
-            <TableCell className="text-right"><Money amount={transaction.amount} direction={transaction.direction} /></TableCell>
-            <TableCell className="text-right">
-                {transaction.reversedByTransactionId ? (
-                    <Badge variant="outline">Reversed</Badge>
-                ) : canReverse && !transaction.reversesTransactionId ? (
-                    <Button size="sm" variant="outline" onClick={() => onReverse(transaction)}>Reverse</Button>
-                ) : null}
-            </TableCell>
-        </TableRow>
-    ));
-}
-
-function useReverse(onDone: () => void) {
-    const bankingChange = useBankingChange(onDone);
-    return (transaction: BankingTransaction) => bankingChange({
-        title: `Reverse ${moneyFormat.format(transaction.amount)} ${titleCase(transaction.action)}?`,
-        submitLabel: 'Reverse',
-        operation: 'banking.reverse',
-        payload: { transactionId: transaction.id },
-        success: 'Transaction reversed.',
-    });
-}
-
-
-//MARK: Accounts
-function AccountRecord({ accountId, onClose }: { accountId: number; onClose: () => void }) {
-    const { can, has } = useEverfallPermissions();
-    const [closing, setClosing] = useState(false);
-    const [editingMember, setEditingMember] = useState<BankingMember | null>(null);
-    const query = useEverfallQuery<BankingAccountDetails>('banking.account', { accountId });
-    const refresh = () => query.mutate();
-    const bankingChange = useBankingChange(refresh);
-    const reverse = useReverse(refresh);
-    const openPromptDialog = useOpenPromptDialog();
-    const everfallAction = useEverfallAction();
-    const details = query.data;
-
-    const handleAddMember = () => openPromptDialog({
-        title: 'Add Account Member',
-        message: 'Enter the character\'s citizen ID. They can deposit, withdraw and transfer, but not manage members.',
-        placeholder: 'ABC12345',
-        noteLabel: 'Reason',
-        submitLabel: 'Add Member',
-        required: true,
-        onSubmit: async (citizenid, reason) => {
-            const data = await everfallAction('banking.addMember', {
-                accountId,
-                citizenid: citizenid.trim().toUpperCase(),
-                permissions: NEW_MEMBER_PERMISSIONS,
-                reason: reason.trim(),
-                idempotencyKey: crypto.randomUUID(),
-            }, { loading: 'Saving...', success: 'Member added.' });
-            if (data) refresh();
-        },
-    });
-
-    const account = details?.account;
-    return (
-        <AllowlistSection
-            title={account ? `${account.name} (${account.iban})` : 'Account'}
-            error={query.error}
-            isLoading={!details}
-            emptyMessage={null}
-            controls={(
-                <div className="flex flex-wrap items-center gap-2">
-                    {account && can('ManageBankingLocks') && (
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => bankingChange({
-                                title: `${account.isFrozen ? 'Unfreeze' : 'Freeze'} ${account.name}?`,
-                                submitLabel: account.isFrozen ? 'Unfreeze' : 'Freeze',
-                                operation: account.isFrozen ? 'banking.unfreezeAccount' : 'banking.freezeAccount',
-                                payload: { accountId },
-                                success: account.isFrozen ? 'Account unfrozen.' : 'Account frozen.',
-                            })}
-                        >
-                            {account.isFrozen ? 'Unfreeze' : 'Freeze'}
-                        </Button>
-                    )}
-                    {account && can('ManageBankingMembers') && (
-                        <Button size="sm" variant="outline" onClick={handleAddMember}>Add Member</Button>
-                    )}
-                    {account && can('ManageBankingTracking') && has('banking.trackAccount') && (
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => bankingChange({
-                                title: `Track ${account.name}?`,
-                                submitLabel: 'Track',
-                                operation: 'banking.trackAccount',
-                                payload: { iban: account.iban },
-                                success: 'Account tracked.',
-                            })}
-                        >
-                            Track
-                        </Button>
-                    )}
-                    {account && account.status !== 'closed' && can('DeleteBankAccount') && has('banking.closeAccount') && (
-                        <Button size="sm" variant="outline" className="text-destructive-inline" onClick={() => setClosing(true)}>
-                            Close Account
-                        </Button>
-                    )}
-                    <Button size="icon" variant="ghost" className="size-8" onClick={onClose} aria-label="Close">
-                        <XIcon className="size-4" />
-                    </Button>
-                </div>
-            )}
-        >
-            {closing && account && (
-                <CloseAccountDialog account={account} onClose={() => setClosing(false)} onDone={refresh} />
-            )}
-            {editingMember && (
-                <MemberAccessDialog
-                    accountId={accountId}
-                    member={{
-                        id: editingMember.id,
-                        name: editingMember.displayName ?? editingMember.identifier,
-                        permissions: editingMember,
-                    }}
-                    onClose={() => setEditingMember(null)}
-                    onDone={refresh}
-                />
-            )}
-            {details && account && (<>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 px-4 py-3 text-sm">
-                    <div><div className="text-muted-foreground">Balance</div><Money amount={account.balance} /></div>
-                    <div><div className="text-muted-foreground">Held</div><Money amount={account.heldAmount} /></div>
-                    <div><div className="text-muted-foreground">Type</div>{titleCase(account.type)}</div>
-                    <div>
-                        <div className="text-muted-foreground">Status</div>
-                        {account.isFrozen ? <span className="text-destructive-inline">Frozen</span> : titleCase(account.status)}
-                    </div>
-                </div>
-                <div>
-                    <h3 className="px-4 pt-3 pb-1 text-sm font-medium text-muted-foreground">Members</h3>
-                    <ResultTable heads={['Member', 'Citizen ID', 'Access', '']}>
-                        {details.members.map((member) => (
-                            <TableRow key={member.id}>
-                                <TableCell>{member.displayName ?? '--'}</TableCell>
-                                <TableCell className="font-mono text-xs">{member.identifier}</TableCell>
-                                <TableCell>{member.isOwner ? 'Owner' : titleCase(member.accessSource)}</TableCell>
-                                <TableCell className="text-right whitespace-nowrap space-x-2">
-                                    {!member.isOwner && can('ManageBankingMembers') && has('banking.updateAccountMember') && (
-                                        <Button size="sm" variant="outline" onClick={() => setEditingMember(member)}>
-                                            Change Access
-                                        </Button>
-                                    )}
-                                    {!member.isOwner && can('ManageBankingMembers') && (
-                                        <Button
-                                            size="sm"
-                                            variant="outline"
-                                            onClick={() => bankingChange({
-                                                title: `Remove ${member.displayName ?? member.identifier}?`,
-                                                submitLabel: 'Remove',
-                                                operation: 'banking.removeMember',
-                                                payload: { accountId, memberId: Number(member.id) },
-                                                success: 'Member removed.',
-                                            })}
-                                        >
-                                            Remove
-                                        </Button>
-                                    )}
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                    </ResultTable>
-                </div>
-                <div>
-                    <h3 className="px-4 pt-3 pb-1 text-sm font-medium text-muted-foreground">Recent Transactions</h3>
-                    <ResultTable heads={['Date', 'Account', 'Action', 'Description', 'Amount', '']}>
-                        <TransactionRows
-                            transactions={details.recentTransactions}
-                            canReverse={can('ReverseBankingTransaction')}
-                            onReverse={reverse}
-                        />
-                    </ResultTable>
-                </div>
-            </>)}
-        </AllowlistSection>
-    );
-}
-
-function AccountsTab() {
+function Roster({ selectedId, onSelect }: { selectedId: number | null; onSelect: (id: number) => void }) {
     const [search, setSearch] = useState('');
     const [query, setQuery] = useState('');
+    const [type, setType] = useState<AccountType | 'all'>('all');
     const [page, setPage] = useState(1);
-    const [selectedId, setSelectedId] = useState<number | null>(null);
-    const accounts = useEverfallQuery<BankingPage<BankingAccount>>('banking.searchAccounts', {
-        query, page, pageSize: PAGE_SIZE, sortBy: 'updated', sortDirection: 'desc',
+    const accounts = useEverfallQuery<Page<Account>>('banking.searchAccounts', {
+        query,
+        page,
+        pageSize: PAGE_SIZE,
+        sortBy: 'balance',
+        sortDirection: 'desc',
+        ...(type === 'all' ? {} : { accountType: type }),
     });
+    const items = accounts.data?.items ?? [];
+    const pages = accounts.data ? Math.max(1, Math.ceil(accounts.data.total / PAGE_SIZE)) : 1;
+    const activeId = selectedId ?? items[0]?.id ?? null;
 
-    const handleSearch = (event: React.FormEvent) => {
+    function handleSearch(event: React.FormEvent) {
         event.preventDefault();
         setQuery(search.trim());
         setPage(1);
-    };
+    }
 
-    return (<>
-        {selectedId !== null && (
-            <AccountRecord key={selectedId} accountId={selectedId} onClose={() => setSelectedId(null)} />
-        )}
-        <AllowlistSection
-            title="Accounts"
-            count={accounts.data ? String(accounts.data.total) : undefined}
-            error={accounts.error}
-            isLoading={!accounts.data}
-            emptyMessage={accounts.data?.items.length === 0 ? 'No accounts match this search.' : null}
-            controls={(
-                <form className="flex gap-2" onSubmit={handleSearch}>
+    return (
+        <section className="flex flex-col overflow-hidden rounded-lg border bg-card lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)]">
+            <div className="flex flex-col gap-2 border-b p-3">
+                <form onSubmit={handleSearch} className="relative">
+                    <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
-                        className="h-8 w-56"
+                        className="h-9 pl-8"
                         placeholder="Name, IBAN or citizen ID"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                     />
-                    <Button size="sm" type="submit">Search</Button>
                 </form>
-            )}
-            footer={accounts.data && <Pager page={page} total={accounts.data.total} onPage={setPage} />}
-        >
-            <ResultTable heads={['Account', 'IBAN', 'Owner', 'Type', 'Balance', 'Status']}>
-                {accounts.data?.items.map((account) => (
-                    <TableRow
-                        key={account.id}
-                        className={cn('cursor-pointer', account.id === selectedId && 'bg-muted/50')}
-                        onClick={() => setSelectedId(account.id)}
-                    >
-                        <TableCell className="font-medium">{account.name}</TableCell>
-                        <TableCell className="font-mono text-xs">{account.iban}</TableCell>
-                        <TableCell>{account.ownerName ?? '--'}</TableCell>
-                        <TableCell>{titleCase(account.type)}</TableCell>
-                        <TableCell><Money amount={account.balance} /></TableCell>
-                        <TableCell>
-                            {account.isFrozen ? <span className="text-destructive-inline">Frozen</span> : titleCase(account.status)}
-                        </TableCell>
-                    </TableRow>
-                ))}
-            </ResultTable>
-        </AllowlistSection>
-    </>);
-}
-
-
-//MARK: Alerts
-function AlertsTab() {
-    const { can } = useEverfallPermissions();
-    const [status, setStatus] = useState('open');
-    const [page, setPage] = useState(1);
-    const alerts = useEverfallQuery<BankingPage<BankingAlert>>('banking.alerts', {
-        query: '', page, pageSize: PAGE_SIZE, status,
-    });
-    const bankingChange = useBankingChange(() => alerts.mutate());
-    const canReview = can('ReviewBankingAlerts');
-
-    return (
-        <AllowlistSection
-            title="Risk Alerts"
-            count={alerts.data ? String(alerts.data.total) : undefined}
-            error={alerts.error}
-            isLoading={!alerts.data}
-            emptyMessage={alerts.data?.items.length === 0 ? 'No alerts with this status.' : null}
-            controls={(
-                <Select value={status} onValueChange={(value) => { setStatus(value); setPage(1); }}>
-                    <SelectTrigger className="w-40 h-8"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="open" className="cursor-pointer">Open</SelectItem>
-                        <SelectItem value="acknowledged" className="cursor-pointer">Acknowledged</SelectItem>
-                        <SelectItem value="resolved" className="cursor-pointer">Resolved</SelectItem>
-                    </SelectContent>
-                </Select>
-            )}
-            footer={alerts.data && <Pager page={page} total={alerts.data.total} onPage={setPage} />}
-        >
-            <ResultTable heads={['Date', 'Account', 'Reason', 'Activity', 'Amount', '']}>
-                {alerts.data?.items.map((alert) => (
-                    <TableRow key={alert.id}>
-                        <TableCell className="whitespace-nowrap text-muted-foreground">{formatDate(alert.createdAt)}</TableCell>
-                        <TableCell>{alert.accountName ?? alert.accountIban ?? '--'}</TableCell>
-                        <TableCell>
-                            {(alert.alertReasons ?? []).map((reason) => ALERT_REASON_LABELS[reason] ?? titleCase(reason)).join(', ') || '--'}
-                        </TableCell>
-                        <TableCell>{titleCase(alert.activity)}</TableCell>
-                        <TableCell><Money amount={alert.amount} /></TableCell>
-                        <TableCell className="text-right whitespace-nowrap space-x-2">
-                            {canReview && alert.reviewStatus === 'open' && (
-                                <Button size="sm" variant="outline" onClick={() => bankingChange({
-                                    title: 'Acknowledge Alert?',
-                                    submitLabel: 'Acknowledge',
-                                    operation: 'banking.acknowledgeAlert',
-                                    payload: { alertId: alert.id },
-                                    success: 'Alert acknowledged.',
-                                    reasonKey: 'note',
-                                })}>
-                                    Acknowledge
-                                </Button>
+                <div className="flex items-center gap-1 rounded-md bg-background p-0.5">
+                    {TYPE_FILTERS.map((filter) => (
+                        <button
+                            key={filter.value}
+                            type="button"
+                            onClick={() => { setType(filter.value); setPage(1); }}
+                            className={cn(
+                                'flex-1 rounded-sm px-2 py-1 text-xs font-medium transition-colors',
+                                type === filter.value ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:text-foreground',
                             )}
-                            {canReview && alert.reviewStatus !== 'resolved' && (
-                                <Button size="sm" variant="outline" onClick={() => bankingChange({
-                                    title: 'Resolve Alert?',
-                                    submitLabel: 'Resolve',
-                                    operation: 'banking.resolveAlert',
-                                    payload: { alertId: alert.id },
-                                    success: 'Alert resolved.',
-                                    reasonKey: 'note',
-                                })}>
-                                    Resolve
-                                </Button>
-                            )}
-                        </TableCell>
-                    </TableRow>
-                ))}
-            </ResultTable>
-        </AllowlistSection>
-    );
-}
-
-
-//MARK: Holds
-function HoldsTab() {
-    const { can } = useEverfallPermissions();
-    const [page, setPage] = useState(1);
-    const holds = useEverfallQuery<BankingPage<BankingHold>>('banking.holds', {
-        query: '', page, pageSize: PAGE_SIZE, status: 'active',
-    });
-    const bankingChange = useBankingChange(() => holds.mutate());
-
-    return (
-        <AllowlistSection
-            title="Active Holds"
-            count={holds.data ? String(holds.data.total) : undefined}
-            error={holds.error}
-            isLoading={!holds.data}
-            emptyMessage={holds.data?.items.length === 0 ? 'No funds are on hold.' : null}
-            footer={holds.data && <Pager page={page} total={holds.data.total} onPage={setPage} />}
-        >
-            <ResultTable heads={['Date', 'Account', 'Reason', 'Amount', '']}>
-                {holds.data?.items.map((hold) => (
-                    <TableRow key={hold.id}>
-                        <TableCell className="whitespace-nowrap text-muted-foreground">{formatDate(hold.createdAt)}</TableCell>
-                        <TableCell>{hold.accountName ?? hold.accountIban ?? '--'}</TableCell>
-                        <TableCell className="max-w-72 truncate">{hold.reason}</TableCell>
-                        <TableCell><Money amount={hold.amount} /></TableCell>
-                        <TableCell className="text-right">
-                            {can('ManageBankingHolds') && (
-                                <Button size="sm" variant="outline" onClick={() => bankingChange({
-                                    title: `Release ${moneyFormat.format(hold.amount)}?`,
-                                    submitLabel: 'Release',
-                                    operation: 'banking.releaseHold',
-                                    payload: { holdId: hold.id },
-                                    success: 'Hold released.',
-                                })}>
-                                    Release
-                                </Button>
-                            )}
-                        </TableCell>
-                    </TableRow>
-                ))}
-            </ResultTable>
-        </AllowlistSection>
-    );
-}
-
-
-//MARK: Transactions
-function TransactionsTab() {
-    const { can } = useEverfallPermissions();
-    const [search, setSearch] = useState('');
-    const [iban, setIban] = useState('');
-    const ledger = useEverfallQuery<BankingLedgerPage>(
-        iban ? 'banking.transactions' : null,
-        { iban, pageSize: 50, order: 'newest' },
-    );
-    const reverse = useReverse(() => ledger.mutate());
-
-    const handleSearch = (event: React.FormEvent) => {
-        event.preventDefault();
-        setIban(search.trim());
-    };
-
-    return (
-        <AllowlistSection
-            title="Transactions"
-            error={ledger.error}
-            isLoading={!!iban && !ledger.data}
-            emptyMessage={!iban
-                ? 'Enter an account IBAN to see its transactions.'
-                : ledger.data?.items.length === 0 ? 'This account has no transactions.' : null}
-            controls={(
-                <form className="flex gap-2" onSubmit={handleSearch}>
-                    <Input
-                        className="h-8 w-40"
-                        placeholder="IBAN"
-                        inputMode="numeric"
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                    />
-                    <Button size="sm" type="submit">Search</Button>
-                </form>
-            )}
-        >
-            <ResultTable heads={['Date', 'Account', 'Action', 'Description', 'Amount', '']}>
-                {ledger.data && (
-                    <TransactionRows
-                        transactions={ledger.data.items}
-                        canReverse={can('ReverseBankingTransaction')}
-                        onReverse={reverse}
-                    />
-                )}
-            </ResultTable>
-        </AllowlistSection>
-    );
-}
-
-
-//MARK: Frozen and tracked
-function AccountListTab({ kind, onOpen }: { kind: 'frozen' | 'tracked'; onOpen: (accountId: number) => void }) {
-    const { can } = useEverfallPermissions();
-    const [page, setPage] = useState(1);
-    const frozen = useEverfallQuery<BankingPage<BankingAccount>>(
-        kind === 'frozen' ? 'banking.getFrozenAccounts' : null,
-        { query: '', page, pageSize: PAGE_SIZE },
-    );
-    const tracked = useEverfallQuery<BankingPage<BankingTrackedAccount>>(
-        kind === 'tracked' ? 'banking.getTrackedAccounts' : null,
-        { query: '', page, pageSize: PAGE_SIZE },
-    );
-    const bankingChange = useBankingChange(() => tracked.mutate());
-    const data = kind === 'frozen' ? frozen : tracked;
-
-    return (
-        <AllowlistSection
-            title={kind === 'frozen' ? 'Frozen Accounts' : 'Tracked Accounts'}
-            count={data.data ? String(data.data.total) : undefined}
-            error={data.error}
-            isLoading={!data.data}
-            emptyMessage={data.data?.items.length === 0 ? (kind === 'frozen' ? 'No accounts are frozen.' : 'No accounts are tracked.') : null}
-            footer={data.data && <Pager page={page} total={data.data.total} onPage={setPage} />}
-        >
-            {kind === 'frozen' ? (
-                <ResultTable heads={['Account', 'IBAN', 'Owner', 'Balance']}>
-                    {frozen.data?.items.map((account) => (
-                        <TableRow key={account.id} className="cursor-pointer" onClick={() => onOpen(account.id)}>
-                            <TableCell className="font-medium">{account.name}</TableCell>
-                            <TableCell className="font-mono text-xs">{account.iban}</TableCell>
-                            <TableCell>{account.ownerName ?? '--'}</TableCell>
-                            <TableCell><Money amount={account.balance} /></TableCell>
-                        </TableRow>
+                        >
+                            {filter.label}
+                        </button>
                     ))}
-                </ResultTable>
-            ) : (
-                <ResultTable heads={['Account', 'IBAN', 'Owner', 'Since', '']}>
-                    {tracked.data?.items.map((entry) => (
-                        <TableRow key={entry.id}>
-                            <TableCell className="font-medium cursor-pointer" onClick={() => onOpen(entry.accountId)}>{entry.accountName}</TableCell>
-                            <TableCell className="font-mono text-xs">{entry.iban}</TableCell>
-                            <TableCell>{entry.displayName ?? '--'}</TableCell>
-                            <TableCell className="whitespace-nowrap text-muted-foreground">{entry.createdAt ? formatDate(entry.createdAt) : '--'}</TableCell>
-                            <TableCell className="text-right">
-                                {can('ManageBankingTracking') && (
-                                    <Button size="sm" variant="outline" onClick={() => bankingChange({
-                                        title: `Stop tracking ${entry.accountName}?`,
-                                        submitLabel: 'Untrack',
-                                        operation: 'banking.untrackAccount',
-                                        payload: { accountId: entry.accountId },
-                                        success: 'Account untracked.',
-                                    })}>
-                                        Untrack
-                                    </Button>
+                </div>
+                <div className="flex items-center justify-between px-0.5 text-xs text-muted-foreground">
+                    <span className="tabular-nums">{accounts.data ? `${accounts.data.total.toLocaleString('en-US')} Accounts` : 'Loading...'}</span>
+                    <span>By Balance</span>
+                </div>
+            </div>
+            {accounts.error && <div className="px-4 py-6 text-center text-sm text-destructive-inline">{accounts.error.message}</div>}
+            {accounts.data && items.length === 0 && (
+                <div className="px-4 py-6 text-center text-sm text-muted-foreground">No accounts match this search.</div>
+            )}
+            <div className="min-h-0 flex-1 divide-y overflow-y-auto">
+                {items.map((account) => {
+                    const active = account.id === activeId;
+                    return (
+                        <button
+                            key={account.id}
+                            type="button"
+                            onClick={() => onSelect(account.id)}
+                            className={cn(
+                                'relative flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors',
+                                active ? 'bg-secondary' : 'hover:bg-muted',
+                            )}
+                        >
+                            {active && <span className="absolute inset-y-0 left-0 w-0.5 bg-accent" />}
+                            <AccountTile account={account} size="sm" />
+                            <span className="min-w-0 flex-1">
+                                <span className={cn('block truncate text-sm font-medium', account.status === 'closed' && 'text-muted-foreground line-through')}>
+                                    {account.name}
+                                </span>
+                                <span className="block truncate text-xs text-muted-foreground">
+                                    <span className="tabular-nums">{account.iban}</span>
+                                    {account.ownerName && account.ownerName !== account.name && <span className="ml-2">{account.ownerName}</span>}
+                                </span>
+                            </span>
+                            <span className="shrink-0 text-right">
+                                <Money amount={account.balance} className="block text-sm font-medium" />
+                                {account.heldAmount > 0 && (
+                                    <span className="block text-xs text-warning-inline tabular-nums">{moneyFormat.format(account.heldAmount)} Held</span>
                                 )}
-                            </TableCell>
-                        </TableRow>
-                    ))}
-                </ResultTable>
-            )}
-        </AllowlistSection>
-    );
-}
-
-
-//MARK: Invoices
-function InvoicesTab() {
-    const [search, setSearch] = useState('');
-    const [query, setQuery] = useState('');
-    const invoices = useEverfallQuery<BankingKeysetPage<BankingInvoice>>('banking.getInvoices', {
-        ...(query ? { query } : {}), pageSize: 50, order: 'newest',
-    });
-
-    const handleSearch = (event: React.FormEvent) => {
-        event.preventDefault();
-        setQuery(search.trim());
-    };
-
-    return (
-        <AllowlistSection
-            title="Invoices"
-            count={invoices.data ? String(invoices.data.total) : undefined}
-            error={invoices.error}
-            isLoading={!invoices.data}
-            emptyMessage={invoices.data?.items.length === 0 ? 'No invoices match this search.' : null}
-            controls={(
-                <form className="flex gap-2" onSubmit={handleSearch}>
-                    <Input
-                        className="h-8 w-56"
-                        placeholder="Description, issuer or recipient"
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                    />
-                    <Button size="sm" type="submit">Search</Button>
-                </form>
-            )}
-        >
-            <ResultTable heads={['Date', 'Issued By', 'Recipient', 'Description', 'Amount', 'Status']}>
-                {invoices.data?.items.map((invoice) => (
-                    <TableRow key={invoice.id}>
-                        <TableCell className="whitespace-nowrap text-muted-foreground">{formatDate(invoice.createdAt)}</TableCell>
-                        <TableCell>{invoice.destinationName ?? invoice.issuedBy ?? '--'}</TableCell>
-                        <TableCell>{invoice.recipientName ?? invoice.recipientIban ?? '--'}</TableCell>
-                        <TableCell className="max-w-72 truncate">{invoice.description ?? '--'}</TableCell>
-                        <TableCell><Money amount={invoice.amount} /></TableCell>
-                        <TableCell>{INVOICE_STATUSES[invoice.status] ?? String(invoice.status)}</TableCell>
-                    </TableRow>
-                ))}
-            </ResultTable>
-        </AllowlistSection>
-    );
-}
-
-
-//MARK: Economy
-function Stat({ label, children }: { label: string; children: React.ReactNode }) {
-    return <div><div className="text-muted-foreground">{label}</div><div className="text-base font-medium">{children}</div></div>;
-}
-
-function EconomyTab() {
-    const [period, setPeriod] = useState('24h');
-    const economy = useEverfallQuery<BankingEconomy>('banking.getEconomySnapshot', { window: period });
-    const snapshot = economy.data?.snapshot;
-    const percent = (share: number) => `${(share * 100).toFixed(1)}%`;
-
-    return (<>
-        <AllowlistSection
-            title="Economy"
-            error={economy.error}
-            isLoading={!snapshot}
-            emptyMessage={null}
-            controls={(
-                <Select value={period} onValueChange={setPeriod}>
-                    <SelectTrigger className="w-32 h-8"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="24h" className="cursor-pointer">24 Hours</SelectItem>
-                        <SelectItem value="7d" className="cursor-pointer">7 Days</SelectItem>
-                        <SelectItem value="30d" className="cursor-pointer">30 Days</SelectItem>
-                    </SelectContent>
-                </Select>
-            )}
-        >
-            {snapshot && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 px-4 py-3 text-sm">
-                    <Stat label="Total Money"><Money amount={snapshot.supply.total} /></Stat>
-                    <Stat label="In Banks"><Money amount={snapshot.supply.bank} /></Stat>
-                    <Stat label="Cash"><Money amount={snapshot.supply.cash} /></Stat>
-                    <Stat label="Accounts">{snapshot.supply.accounts.toLocaleString('en-US')}</Stat>
-                    <Stat label="Transactions">{snapshot.flow.transactionCount.toLocaleString('en-US')}</Stat>
-                    <Stat label="Created"><Money amount={snapshot.flow.mintAmount} direction="credit" /></Stat>
-                    <Stat label="Removed"><Money amount={snapshot.flow.burnAmount} direction="debit" /></Stat>
-                    <Stat label="Top 1% Hold">{percent(snapshot.concentration.topOnePercentShare)}</Stat>
+                            </span>
+                        </button>
+                    );
+                })}
+            </div>
+            {pages > 1 && (
+                <div className="flex items-center justify-between gap-2 border-t px-3 py-2 text-xs text-muted-foreground">
+                    <span className="tabular-nums">Page {page} of {pages}</span>
+                    <div className="flex gap-1">
+                        <Button size="xs" variant="outline-muted" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
+                        <Button size="xs" variant="outline-muted" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</Button>
+                    </div>
                 </div>
             )}
-        </AllowlistSection>
-        {snapshot && (
-            <AllowlistSection title="Largest Balances" isLoading={false} emptyMessage={null}>
-                <ResultTable heads={['Account', 'IBAN', 'Owner', 'Balance']}>
-                    {snapshot.topByBalance.map((account) => (
-                        <TableRow key={account.accountId}>
-                            <TableCell className="font-medium">{account.name}</TableCell>
-                            <TableCell className="font-mono text-xs">{account.iban}</TableCell>
-                            <TableCell>{account.ownerName ?? '--'}</TableCell>
-                            <TableCell><Money amount={account.balance} /></TableCell>
-                        </TableRow>
-                    ))}
-                </ResultTable>
-            </AllowlistSection>
-        )}
-    </>);
-}
-
-
-//MARK: Audit trail
-function AuditTab() {
-    const [search, setSearch] = useState('');
-    const [query, setQuery] = useState('');
-    const [page, setPage] = useState(1);
-    const audit = useEverfallQuery<BankingPage<BankingAuditEntry>>('banking.getAuditTrail', {
-        query, page, pageSize: PAGE_SIZE,
-    });
-
-    const handleSearch = (event: React.FormEvent) => {
-        event.preventDefault();
-        setQuery(search.trim());
-        setPage(1);
-    };
-
-    return (
-        <AllowlistSection
-            title="Audit Trail"
-            count={audit.data ? String(audit.data.total) : undefined}
-            error={audit.error}
-            isLoading={!audit.data}
-            emptyMessage={audit.data?.items.length === 0 ? 'No banking staff actions match this search.' : null}
-            controls={(
-                <form className="flex gap-2" onSubmit={handleSearch}>
-                    <Input
-                        className="h-8 w-56"
-                        placeholder="Staff, action, reason or IBAN"
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                    />
-                    <Button size="sm" type="submit">Search</Button>
-                </form>
-            )}
-            footer={audit.data && <Pager page={page} total={audit.data.total} onPage={setPage} />}
-        >
-            <ResultTable heads={['Date', 'Staff', 'Action', 'Target', 'Reason', 'Outcome']}>
-                {audit.data?.items.map((entry) => (
-                    <TableRow key={entry.id}>
-                        <TableCell className="whitespace-nowrap text-muted-foreground">{formatDate(entry.createdAt)}</TableCell>
-                        <TableCell>{entry.actorName ?? '--'}</TableCell>
-                        <TableCell>{titleCase(entry.action)}</TableCell>
-                        <TableCell className="font-mono text-xs">{entry.targetIban ?? entry.targetCitizenId ?? entry.targetReference ?? '--'}</TableCell>
-                        <TableCell className="max-w-72 truncate">{entry.reason ?? '--'}</TableCell>
-                        <TableCell className={cn(
-                            entry.outcome === 'succeeded' && 'text-success-inline',
-                            (entry.outcome === 'failed' || entry.outcome === 'rejected') && 'text-destructive-inline',
-                        )}>
-                            {titleCase(entry.outcome)}{entry.errorCode ? ` (${titleCase(entry.errorCode)})` : ''}
-                        </TableCell>
-                    </TableRow>
-                ))}
-            </ResultTable>
-        </AllowlistSection>
+        </section>
     );
 }
 
+function RecordTabButton({ active, onClick, label, count }: { active: boolean; onClick: () => void; label: string; count: number }) {
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            className={cn(
+                '-mb-px border-b-2 px-1 pb-2 text-sm font-medium transition-colors',
+                active ? 'border-accent text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
+            )}
+        >
+            {label}<span className="ml-1.5 tabular-nums text-muted-foreground">{count}</span>
+        </button>
+    );
+}
+
+function MembersTable({ accountId, members, onEdit, onChange }: {
+    accountId: number;
+    members: Member[];
+    onEdit: (member: Member) => void;
+    onChange: (change: BankingChange) => void;
+}) {
+    const { can, has } = useEverfallPermissions();
+    const canManage = can('ManageBankingMembers');
+    return (
+        <Table>
+            <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                    <TableHead>Member</TableHead>
+                    <TableHead>Access</TableHead>
+                    {PERMISSIONS.map((permission) => (
+                        <TableHead key={permission.key} className="w-16 text-center">{permission.short}</TableHead>
+                    ))}
+                    <TableHead />
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                {members.map((member) => (
+                    <TableRow key={member.id}>
+                        <TableCell>
+                            <div className="font-medium">{member.displayName ?? '--'}</div>
+                            <div className="text-xs text-muted-foreground tabular-nums">{member.identifier}</div>
+                        </TableCell>
+                        <TableCell>
+                            {member.isOwner ? <StateChip tone="accent">Owner</StateChip> : <span className="text-muted-foreground">{titleCase(member.accessSource)}</span>}
+                        </TableCell>
+                        {PERMISSIONS.map((permission) => (
+                            <TableCell key={permission.key}><div className="flex justify-center"><PermissionMark allowed={member[permission.key]} /></div></TableCell>
+                        ))}
+                        <TableCell className="whitespace-nowrap text-right">
+                            {!member.isOwner && canManage && has('banking.updateAccountMember') && (
+                                <Button size="xs" variant="ghost-muted" onClick={() => onEdit(member)}>Edit</Button>
+                            )}
+                            {!member.isOwner && canManage && (
+                                <Button size="xs" variant="ghost-destructive" onClick={() => onChange(removeMemberChange(accountId, member))}>Remove</Button>
+                            )}
+                        </TableCell>
+                    </TableRow>
+                ))}
+            </TableBody>
+        </Table>
+    );
+}
+
+function AccountRecord({ accountId }: { accountId: number }) {
+    const { can, has } = useEverfallPermissions();
+    const query = useEverfallQuery<AccountDetails>('banking.account', { accountId });
+    const [section, setSection] = useState<'activity' | 'members' | 'holds'>('activity');
+    const [change, setChange] = useState<BankingChange | null>(null);
+    const [dialog, setDialog] = useState<'close' | 'add' | null>(null);
+    const [editing, setEditing] = useState<Member | null>(null);
+    const refresh = () => query.mutate();
+    const details = query.data;
+
+    if (query.error || !details) {
+        return <AllowlistSection title="Account" error={query.error} isLoading={!query.error} emptyMessage={null} />;
+    }
+    const { account } = details;
+    const available = account.balance - account.heldAmount;
+    const canTrack = can('ManageBankingTracking') && has('banking.trackAccount');
+    const canClose = account.status !== 'closed' && can('DeleteBankAccount') && has('banking.closeAccount');
+
+    return (
+        <section className="overflow-hidden rounded-lg border bg-card">
+            {change && <ChangeDialog change={change} onClose={() => setChange(null)} onDone={refresh} />}
+            {dialog === 'close' && <CloseAccountDialog account={account} onClose={() => setDialog(null)} onDone={refresh} />}
+            {dialog === 'add' && <AddMemberDialog account={account} onClose={() => setDialog(null)} onDone={refresh} />}
+            {editing && <MemberAccessDialog accountId={account.id} member={editing} onClose={() => setEditing(null)} onDone={refresh} />}
+
+            <div className="flex flex-wrap items-start gap-4 p-4">
+                <AccountTile account={account} size="lg" />
+                <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="truncate text-lg font-semibold">{account.name}</h2>
+                        {account.isFrozen && <StateChip tone="info" icon={SnowflakeIcon}>Frozen</StateChip>}
+                        {details.tracked && <StateChip tone="accent" icon={EyeIcon}>Tracked</StateChip>}
+                        {account.status === 'closed' && <StateChip tone="neutral" icon={LockIcon}>Closed</StateChip>}
+                    </div>
+                    <div className="mt-0.5 flex flex-wrap gap-x-4 text-sm text-muted-foreground">
+                        <span>IBAN <span className="tabular-nums text-foreground">{account.iban}</span></span>
+                        <span>{titleCase(account.type)}</span>
+                        {account.ownerName && <span>Owned by <span className="text-foreground">{account.ownerName}</span></span>}
+                    </div>
+                </div>
+                <div className="flex items-center gap-2">
+                    {can('ManageBankingLocks') && account.status !== 'closed' && (
+                        <Button size="sm" variant="outline-info" onClick={() => setChange(freezeChange(account))}>
+                            <SnowflakeIcon className="mr-1.5 size-4" />{account.isFrozen ? 'Unfreeze' : 'Freeze'}
+                        </Button>
+                    )}
+                    {can('ManageBankingMembers') && account.status !== 'closed' && (
+                        <Button size="sm" variant="outline-muted" onClick={() => setDialog('add')}>
+                            <UserPlusIcon className="mr-1.5 size-4" />Add Member
+                        </Button>
+                    )}
+                    {(canTrack || canClose) && (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button size="sm" variant="outline-muted" className="px-2" aria-label="More Actions">
+                                    <EllipsisIcon className="size-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                {canTrack && (
+                                    <DropdownMenuItem onSelect={() => setChange(trackChange(account, details.tracked))}>
+                                        {details.tracked ? <EyeOffIcon className="mr-2 size-4" /> : <EyeIcon className="mr-2 size-4" />}
+                                        {details.tracked ? 'Stop Tracking' : 'Track Account'}
+                                    </DropdownMenuItem>
+                                )}
+                                {canTrack && canClose && <DropdownMenuSeparator />}
+                                {canClose && (
+                                    <DropdownMenuItem className="text-destructive-inline" onSelect={() => setDialog('close')}>
+                                        <LockIcon className="mr-2 size-4" />Close Account
+                                    </DropdownMenuItem>
+                                )}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    )}
+                </div>
+            </div>
+
+            <div className="mx-4 grid grid-cols-2 divide-x divide-y rounded-md border bg-background sm:grid-cols-4 sm:divide-y-0 [&>*]:px-4 [&>*]:py-3">
+                <Figure label="Balance"><Money amount={account.balance} /></Figure>
+                <Figure label="On Hold"><Money amount={account.heldAmount} tone={account.heldAmount > 0 ? 'warning' : 'neutral'} /></Figure>
+                <Figure label="Available"><Money amount={available} tone={account.isFrozen ? 'info' : 'neutral'} /></Figure>
+                <Figure label="Open Alerts">
+                    <span className={cn('tabular-nums', details.alertCounts.open > 0 ? 'text-destructive-inline' : 'text-muted-foreground')}>
+                        {details.alertCounts.open}
+                    </span>
+                </Figure>
+            </div>
+
+            <div className="mt-4 flex gap-5 border-b px-4">
+                <RecordTabButton active={section === 'activity'} onClick={() => setSection('activity')} label="Activity" count={details.recentTransactions.length} />
+                <RecordTabButton active={section === 'members'} onClick={() => setSection('members')} label="Members" count={details.members.length} />
+                <RecordTabButton active={section === 'holds'} onClick={() => setSection('holds')} label="Holds" count={details.holds.length} />
+            </div>
+
+            {section === 'activity' && (
+                details.recentTransactions.length === 0
+                    ? <div className="px-4 py-8 text-center text-muted-foreground">This account has no transactions.</div>
+                    : (
+                        <Table>
+                            <TableHeader>
+                                <TableRow className="hover:bg-transparent">
+                                    <TableHead className="w-40">Date</TableHead>
+                                    <TableHead>Description</TableHead>
+                                    <TableHead className="text-right">Amount</TableHead>
+                                    <TableHead className="text-right">Balance After</TableHead>
+                                    <TableHead className="w-24" />
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {details.recentTransactions.map((transaction) => (
+                                    <TableRow key={transaction.id} className={cn(transaction.reversedByTransactionId && 'opacity-60')}>
+                                        <TableCell className="whitespace-nowrap text-muted-foreground">{formatDate(transaction.createdAt)}</TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-2.5">
+                                                <DirectionIcon direction={transaction.direction} />
+                                                <div className="min-w-0">
+                                                    <div className={cn('truncate', transaction.reversedByTransactionId && 'line-through')}>{transaction.description ?? '--'}</div>
+                                                    <div className="text-xs text-muted-foreground">{actionLabel(transaction.action)}</div>
+                                                </div>
+                                            </div>
+                                        </TableCell>
+                                        <TableCell className="text-right font-medium"><Money amount={transaction.amount} direction={transaction.direction} /></TableCell>
+                                        <TableCell className="text-right text-muted-foreground">
+                                            {transaction.balanceAfter === undefined ? '--' : <Money amount={transaction.balanceAfter} tone="neutral" className="text-muted-foreground" />}
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            {transaction.reversedByTransactionId ? (
+                                                <StateChip tone="warning" icon={Undo2Icon}>Reversed</StateChip>
+                                            ) : can('ReverseBankingTransaction') && !transaction.reversesTransactionId ? (
+                                                <Button size="xs" variant="ghost-muted" onClick={() => setChange(reverseChange(transaction))}>Reverse</Button>
+                                            ) : null}
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    )
+            )}
+            {section === 'members' && (
+                <MembersTable accountId={account.id} members={details.members} onEdit={setEditing} onChange={setChange} />
+            )}
+            {section === 'holds' && (
+                details.holds.length === 0
+                    ? <div className="px-4 py-8 text-center text-muted-foreground">No funds are on hold.</div>
+                    : (
+                        <div className="divide-y">
+                            {details.holds.map((hold) => (
+                                <div key={hold.id} className="flex items-center gap-4 px-4 py-3">
+                                    <Money amount={hold.amount} tone="warning" className="w-28 shrink-0 font-semibold" />
+                                    <div className="min-w-0 flex-1">
+                                        <div className="truncate">{hold.reason}</div>
+                                        <div className="text-xs text-muted-foreground">Held {formatAge(hold.createdAt)} ago</div>
+                                    </div>
+                                    {can('ManageBankingHolds') && (
+                                        <Button size="xs" variant="outline-warning" onClick={() => setChange(releaseChange(hold))}>Release</Button>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    )
+            )}
+        </section>
+    );
+}
 
 export default function BankingPage() {
     const { can, has, isLoading, lacks } = useEverfallPermissions();
-    const [openAccountId, setOpenAccountId] = useState<number | null>(null);
     const [tab, setTab] = useState('accounts');
+    const [selectedId, setSelectedId] = useState<number | null>(null);
+    const overview = useEverfallQuery<Overview>(has('banking.getOverview') ? 'banking.getOverview' : null);
+    const accounts = useEverfallQuery<Page<Account>>(tab === 'accounts' && selectedId === null ? 'banking.searchAccounts' : null, {
+        query: '', page: 1, pageSize: PAGE_SIZE, sortBy: 'balance', sortDirection: 'desc',
+    });
+    const recordId = selectedId ?? accounts.data?.items[0]?.id ?? null;
+
+    function openAccount(accountId: number) {
+        setSelectedId(accountId);
+        setTab('accounts');
+    }
 
     return (
-        <div className="flex flex-col w-full gap-4 pb-4 [&>header]:mb-0">
+        <div className="flex w-full flex-col gap-4 pb-4 [&>header]:mb-0">
             <PageHeader title="Banking" icon={<LandmarkIcon />} />
             {isLoading || !can('ViewBanking') ? (
                 <div className="mx-2 md:mx-0">
-                    <AllowlistSection
-                        title="Banking"
-                        isLoading={isLoading}
-                        emptyMessage={lacks('View Banking')}
-                    />
+                    <AllowlistSection title="Banking" isLoading={isLoading} emptyMessage={lacks('View Banking')} />
                 </div>
             ) : (
-                <div className="flex flex-col gap-4 mx-2 md:mx-0">
+                <div className="mx-2 flex flex-col gap-4 md:mx-0">
                     <Tabs value={tab} onValueChange={setTab}>
                         <TabsList>
-                            {TABS.filter((item) => !item.operation || has(item.operation)).map((item) => (
-                                <TabsTrigger key={item.key} value={item.key}>{item.label}</TabsTrigger>
-                            ))}
+                            {TABS.filter((item) => !item.operation || has(item.operation)).map((item) => {
+                                const count = item.count && overview.data ? item.count(overview.data.overview) : 0;
+                                return (
+                                    <TabsTrigger key={item.key} value={item.key}>
+                                        {item.label}
+                                        {count > 0 && (
+                                            <span className={cn(
+                                                'ml-1.5 rounded-sm px-1 text-xs tabular-nums',
+                                                item.key === 'alerts' ? 'bg-destructive-hint text-destructive-inline'
+                                                    : item.key === 'holds' ? 'bg-warning-hint text-warning-inline'
+                                                        : item.key === 'frozen' ? 'bg-info-hint text-info-inline'
+                                                            : 'bg-secondary text-muted-foreground',
+                                            )}>
+                                                {count}
+                                            </span>
+                                        )}
+                                    </TabsTrigger>
+                                );
+                            })}
                         </TabsList>
                     </Tabs>
-                    {tab === 'accounts' && <AccountsTab />}
+                    {tab === 'accounts' && (
+                        <div className="grid items-start gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
+                            <Roster selectedId={recordId} onSelect={setSelectedId} />
+                            {recordId !== null && <AccountRecord key={recordId} accountId={recordId} />}
+                        </div>
+                    )}
                     {tab === 'alerts' && <AlertsTab />}
                     {tab === 'holds' && <HoldsTab />}
                     {tab === 'transactions' && <TransactionsTab />}
-                    {(tab === 'frozen' || tab === 'tracked') && (<>
-                        {openAccountId !== null && (
-                            <AccountRecord key={openAccountId} accountId={openAccountId} onClose={() => setOpenAccountId(null)} />
-                        )}
-                        <AccountListTab key={tab} kind={tab} onOpen={setOpenAccountId} />
-                    </>)}
+                    {(tab === 'frozen' || tab === 'tracked') && <AccountListTab key={tab} kind={tab} onOpen={openAccount} />}
                     {tab === 'invoices' && <InvoicesTab />}
                     {tab === 'economy' && <EconomyTab />}
                     {tab === 'audit' && <AuditTab />}
