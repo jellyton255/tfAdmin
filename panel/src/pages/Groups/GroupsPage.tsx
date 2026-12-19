@@ -1,392 +1,318 @@
 import { useState } from "react";
-import { BriefcaseIcon, CreditCardIcon, Loader2Icon, PlusIcon } from "lucide-react";
+import {
+    AlertTriangleIcon, BriefcaseIcon, CreditCardIcon, LayersIcon, Loader2Icon, PlusIcon, SearchIcon, ShieldIcon, Trash2Icon, UsersIcon,
+} from "lucide-react";
 import { PageHeader } from "@/components/page-header";
+import { IconTile } from "@/components/IconTile";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { txToast } from "@/components/TxToaster";
-import { useOpenConfirmDialog, useOpenPromptDialog } from "@/hooks/dialogs";
-import { useEverfallAction, useEverfallPermissions, useEverfallQuery, useEverfallRequest } from "@/hooks/everfall";
+import { jobBadgeStyle } from "@/lib/jobColors";
 import { cn } from "@/lib/utils";
-import type { EverfallGroup, EverfallGroupList, EverfallGroupMembers, EverfallGroupType, EverfallRemovedJobs } from "@shared/everfallApiTypes";
+import type { EverfallGroup, EverfallGroupType } from "@shared/everfallApiTypes";
+import {
+    CARD_LOGO_MAX, CARD_TITLE_MAX, errorText, groupInitials, groupsOf, JobCardPreview, numberFormatter,
+    useGroupMembers, useGroupsPage, useJobCard, useRemovedJobs,
+} from "./useGroups";
 
 
-const numberFormatter = new Intl.NumberFormat('en-US');
-
-function errorText(error: unknown) {
-    return error instanceof Error ? error.message : String(error);
-}
+type Tab = 'members' | 'grades' | 'card';
+type PageAccess = ReturnType<typeof useGroupsPage>;
 
 function Loading() {
     return (
         <div className="flex items-center justify-center py-16 text-muted-foreground">
-            <Loader2Icon className="animate-spin size-6 mr-2" /> Loading...
+            <Loader2Icon className="mr-2 size-5 animate-spin" /> Loading...
         </div>
     );
 }
 
-
-//MARK: Job card
-/** ef_wallet's job card template; a job without one answers with an empty list. */
-type JobCardTemplate = { template?: { title?: string; logoUrl?: string } };
-
-function JobCardForm({ group, template, onClose }: {
-    group: EverfallGroup;
-    template: JobCardTemplate['template'];
-    onClose: () => void;
-}) {
-    const everfallAction = useEverfallAction();
-    const [title, setTitle] = useState(template?.title ?? '');
-    const [logoUrl, setLogoUrl] = useState(template?.logoUrl ?? '');
-
-    async function handleSave(event: React.FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-        const data = await everfallAction('groups.setJobCard', {
-            groupId: group.id,
-            title: title.trim(),
-            logoUrl: logoUrl.trim(),
-        }, { loading: 'Saving card...', success: `Saved the ${group.label} card.` });
-        if (data) onClose();
-    }
-
+function TypeSwitch({ value, onChange }: { value: EverfallGroupType; onChange: (value: EverfallGroupType) => void }) {
     return (
-        <form onSubmit={handleSave} className="grid gap-4">
-            <div className="flex flex-col space-y-1.5">
-                <Label htmlFor="job-card-title">Title</Label>
-                <Input id="job-card-title" maxLength={40} value={title} placeholder={group.label} onChange={(event) => setTitle(event.target.value)} />
-            </div>
-            <div className="flex flex-col space-y-1.5">
-                <Label htmlFor="job-card-logo">Logo URL</Label>
-                <Input id="job-card-logo" maxLength={256} value={logoUrl} placeholder="https://" onChange={(event) => setLogoUrl(event.target.value)} />
-            </div>
-            <DialogFooter>
-                <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
-                <Button type="submit">Save Card</Button>
-            </DialogFooter>
-        </form>
+        <div className="grid grid-cols-2 gap-1 rounded-md border bg-muted/40 p-1">
+            {(['job', 'gang'] as const).map((type) => (
+                <button
+                    key={type}
+                    type="button"
+                    aria-pressed={value === type}
+                    onClick={() => onChange(type)}
+                    className={cn(
+                        'flex h-7 items-center justify-center gap-1.5 rounded text-xs font-medium',
+                        value === type ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+                    )}
+                >
+                    {type === 'job' ? <BriefcaseIcon className="size-3.5" /> : <ShieldIcon className="size-3.5" />}
+                    {type === 'job' ? 'Jobs' : 'Gangs'}
+                </button>
+            ))}
+        </div>
     );
 }
 
-function JobCardDialog({ group, onClose }: { group: EverfallGroup; onClose: () => void }) {
-    const query = useEverfallQuery<JobCardTemplate>('groups.jobCard', { groupId: group.id });
+function RemovedJobs({ onChanged }: { onChanged: () => void }) {
+    const removed = useRemovedJobs(true, onChanged);
+    if (!removed.jobs.length) return null;
     return (
-        <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-            <DialogContent className="sm:max-w-md">
-                <DialogHeader>
-                    <DialogTitle>{group.label} Wallet Card</DialogTitle>
-                </DialogHeader>
-                {query.error ? (
-                    <p className="text-sm text-destructive-inline">{errorText(query.error)}</p>
-                ) : !query.data ? <Loading /> : (
-                    <JobCardForm group={group} template={Array.isArray(query.data) ? undefined : query.data.template} onClose={onClose} />
-                )}
-            </DialogContent>
-        </Dialog>
+        <div className="border-t border-warning/30 bg-warning/5 p-2">
+            <div className="flex items-center gap-2 px-1 pb-1.5 text-xs font-semibold text-warning-inline">
+                <AlertTriangleIcon className="size-3.5" /> Removed Jobs Still Held
+            </div>
+            {removed.jobs.map((job) => (
+                <div key={job.name} className="flex items-center gap-2 rounded px-1 py-1 text-sm">
+                    <span className="grow truncate font-mono text-xs">{job.name}</span>
+                    <span className="text-xs tabular-nums text-muted-foreground">{numberFormatter.format(job.members)}</span>
+                    <Button size="inline" variant="outline-destructive" onClick={() => removed.cleanUp(job)}>Clean Up</Button>
+                </div>
+            ))}
+        </div>
     );
 }
 
-
-//MARK: Members
-type GroupMembersCardProps = {
+function MembersTab({ groupType, group, canManage, onChanged }: {
     groupType: EverfallGroupType;
     group: EverfallGroup;
     canManage: boolean;
-    canEditCard: boolean;
     onChanged: () => void;
-};
-function GroupMembersCard({ groupType, group, canManage, canEditCard, onChanged }: GroupMembersCardProps) {
+}) {
     const [page, setPage] = useState(1);
-    const [editingCard, setEditingCard] = useState(false);
-    const query = useEverfallQuery<EverfallGroupMembers>('groups.members', { groupType, groupId: group.id, page });
-    const everfallRequest = useEverfallRequest();
-    const openPromptDialog = useOpenPromptDialog();
-    const openConfirmDialog = useOpenConfirmDialog();
-    const grades = Object.values(group.grades);
-    const rows = query.data ? Object.values(query.data.rows) : [];
-    const gradeName = (grade: number) => grades.find((item) => item.grade === grade)?.name ?? `Grade ${grade}`;
-
-    async function change(operation: string, payload: Record<string, unknown>, loading: string, done: string) {
-        const toastId = txToast.loading(loading);
-        try {
-            await everfallRequest(operation, { groupType, groupId: group.id, ...payload });
-            txToast.success(done, { id: toastId });
-        } catch (error) {
-            txToast.error(errorText(error), { id: toastId });
-        }
-        query.mutate();
-        onChanged();
-    }
-
-    function handleAdd() {
-        const lowest = grades[0];
-        if (!lowest) return;
-        openPromptDialog({
-            title: `Add Member to ${group.label}`,
-            message: `Type the character's citizen ID. They join as ${lowest.name}.`,
-            placeholder: 'ABC12345',
-            submitLabel: 'Add',
-            required: true,
-            onSubmit: (input) => {
-                const citizenId = input.trim().toUpperCase();
-                change('groups.setMember', { citizenId, grade: lowest.grade }, 'Adding member...', `Added ${citizenId}.`);
-            },
-        });
-    }
-
-    function handleRemove(member: EverfallGroupMembers['rows'][number]) {
-        openConfirmDialog({
-            title: `Remove ${member.fullName}`,
-            message: `Remove ${member.fullName} from ${group.label}?`,
-            actionLabel: 'Remove',
-            confirmBtnVariant: 'destructive',
-            onConfirm: () => {
-                change('groups.removeMember', { citizenId: member.citizenId }, 'Removing member...', `Removed ${member.fullName}.`);
-            },
-        });
-    }
-
-    return (
-        <div className="min-w-0 border rounded-lg bg-card overflow-x-auto">
-            <div className="flex items-center justify-between gap-2 px-4 py-3 border-b">
-                <h2 className="font-semibold truncate">
-                    {group.label}
-                    <span className="ml-2 text-xs font-mono font-normal text-muted-foreground">{group.id}</span>
-                </h2>
-                <div className="flex shrink-0 gap-2">
-                    {canEditCard && groupType === 'job' && (
-                        <Button size="sm" variant="outline" onClick={() => setEditingCard(true)}>
-                            <CreditCardIcon className="size-4 mr-1" /> Wallet Card
-                        </Button>
-                    )}
-                    {canManage && grades.length > 0 && (
-                        <Button size="sm" variant="outline" onClick={handleAdd}>
-                            <PlusIcon className="size-4 mr-1" /> Add Member
-                        </Button>
-                    )}
-                </div>
-            </div>
-            {editingCard && <JobCardDialog group={group} onClose={() => setEditingCard(false)} />}
-            {query.error ? (
-                <Alert variant="destructive" className="m-4 w-auto">
-                    <AlertTitle>Failed to Load Members</AlertTitle>
-                    <AlertDescription>{errorText(query.error)}</AlertDescription>
-                </Alert>
-            ) : !query.data ? <Loading /> : (<>
-                <Table>
-                    <TableHeader>
-                        <TableRow className="hover:bg-transparent">
-                            <TableHead>Character</TableHead>
-                            <TableHead className="whitespace-nowrap">Citizen ID</TableHead>
-                            <TableHead>Grade</TableHead>
-                            {canManage && <TableHead />}
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {rows.map((member) => (
-                            <TableRow key={member.citizenId}>
-                                <TableCell className="font-semibold whitespace-nowrap">
+    const members = useGroupMembers(groupType, group, page, onChanged);
+    if (members.query.error) return <p className="p-4 text-sm text-destructive-inline">{errorText(members.query.error)}</p>;
+    if (!members.query.data) return <Loading />;
+    return (<>
+        <div className="min-h-0 grow overflow-y-auto">
+            <table className="w-full text-sm">
+                <thead className="sticky top-0 z-10 bg-card">
+                    <tr className="border-b text-left text-xs text-muted-foreground">
+                        <th className="px-4 py-2 font-medium">Character</th>
+                        <th className="px-4 py-2 font-medium">Citizen ID</th>
+                        <th className="px-4 py-2 font-medium">Grade</th>
+                        {canManage && <th className="w-10" />}
+                    </tr>
+                </thead>
+                <tbody>
+                    {members.rows.map((member) => (
+                        <tr key={member.citizenId} className="border-b last:border-b-0 hover:bg-muted/30">
+                            <td className="px-4 py-1.5">
+                                <span className="flex items-center gap-2 font-medium">
+                                    <span className={cn('size-2 shrink-0 rounded-full', member.online ? 'bg-success' : 'bg-muted-foreground/30')} />
                                     {member.fullName}
-                                    {member.online && <span className="ml-2 text-xs font-normal text-success-inline">Online</span>}
-                                </TableCell>
-                                <TableCell className="font-mono text-xs">{member.citizenId}</TableCell>
-                                <TableCell className="py-1">
-                                    {canManage ? (
-                                        <Select
-                                            value={String(member.grade)}
-                                            onValueChange={(value) => change(
-                                                'groups.setMember',
-                                                { citizenId: member.citizenId, grade: Number(value) },
-                                                'Changing grade...',
-                                                `${member.fullName} is now ${gradeName(Number(value))}.`,
-                                            )}
-                                        >
-                                            <SelectTrigger className="w-36 h-8">
-                                                <SelectValue />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {grades.map((item) => (
-                                                    <SelectItem key={item.grade} value={String(item.grade)} className="cursor-pointer">
-                                                        {item.name}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                    ) : gradeName(member.grade)}
-                                </TableCell>
-                                {canManage && (
-                                    <TableCell className="text-right py-1">
-                                        <Button size="sm" variant="ghost" onClick={() => handleRemove(member)}>Remove</Button>
-                                    </TableCell>
-                                )}
-                            </TableRow>
-                        ))}
-                        {!rows.length && (
-                            <TableRow className="hover:bg-transparent">
-                                <TableCell colSpan={canManage ? 4 : 3} className="text-center text-muted-foreground py-8">
-                                    This group has no members.
-                                </TableCell>
-                            </TableRow>
-                        )}
-                    </TableBody>
-                </Table>
-                {(page > 1 || query.data.hasMore) && (
-                    <div className="flex items-center justify-end gap-2 px-4 py-2 border-t text-sm">
-                        <span className="text-muted-foreground mr-auto">Page {page}</span>
-                        <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-                            Previous
-                        </Button>
-                        <Button size="sm" variant="outline" disabled={!query.data.hasMore} onClick={() => setPage(page + 1)}>
-                            Next
-                        </Button>
-                    </div>
-                )}
-            </>)}
-        </div>
-    );
-}
-
-
-//MARK: Removed Jobs
-/** Jobs deleted from the job list that characters still hold; cleanup moves them to Unemployed. */
-function RemovedJobsCard({ onChanged }: { onChanged: () => void }) {
-    const query = useEverfallQuery<EverfallRemovedJobs>('groups.removedJobs');
-    const everfallRequest = useEverfallRequest();
-    const openConfirmDialog = useOpenConfirmDialog();
-    const jobs = query.data ? Object.values(query.data.jobs) : [];
-    if (!jobs.length) return null;
-
-    function handleCleanup(job: { name: string; members: number }) {
-        openConfirmDialog({
-            title: 'Clean Up Removed Job',
-            message: `Remove ${job.name} from ${numberFormatter.format(job.members)} ${job.members === 1 ? 'character' : 'characters'}? Anyone with it as their main job goes back to Unemployed.`,
-            actionLabel: 'Clean Up',
-            confirmBtnVariant: 'destructive',
-            onConfirm: async () => {
-                const toastId = txToast.loading(`Cleaning up ${job.name}...`);
-                try {
-                    const result = await everfallRequest<{ cleaned: number; failed: number }>('groups.cleanupRemovedJob', { jobName: job.name });
-                    const text = `Cleared ${job.name} from ${numberFormatter.format(result.cleaned)} ${result.cleaned === 1 ? 'character' : 'characters'}.`;
-                    if (result.failed) {
-                        txToast.warning(`${text} ${numberFormatter.format(result.failed)} could not be changed.`, { id: toastId });
-                    } else {
-                        txToast.success(text, { id: toastId });
-                    }
-                } catch (error) {
-                    txToast.error(errorText(error), { id: toastId });
-                }
-                query.mutate();
-                onChanged();
-            },
-        });
-    }
-
-    return (
-        <div className="min-w-0 border border-warning/40 rounded-lg bg-card overflow-hidden">
-            <div className="px-4 py-2.5 border-b text-sm font-semibold">Removed Jobs</div>
-            <Table>
-                <TableHeader>
-                    <TableRow className="hover:bg-transparent">
-                        <TableHead>Job</TableHead>
-                        <TableHead className="text-right">Characters</TableHead>
-                        <TableHead />
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {jobs.map((job) => (
-                        <TableRow key={job.name}>
-                            <TableCell className="font-mono">{job.name}</TableCell>
-                            <TableCell className="text-right tabular-nums">{numberFormatter.format(job.members)}</TableCell>
-                            <TableCell className="text-right">
-                                <Button size="sm" variant="outline-destructive" onClick={() => handleCleanup(job)}>Clean Up</Button>
-                            </TableCell>
-                        </TableRow>
+                                </span>
+                            </td>
+                            <td className="px-4 py-1.5 font-mono text-xs text-muted-foreground">{member.citizenId}</td>
+                            <td className="px-4 py-1">
+                                {canManage ? (
+                                    <Select value={String(member.grade)} onValueChange={(value) => members.setGrade(member, Number(value))}>
+                                        <SelectTrigger className="h-8 w-48"><SelectValue /></SelectTrigger>
+                                        <SelectContent>
+                                            {members.grades.map((grade) => (
+                                                <SelectItem key={grade.grade} value={String(grade.grade)}>{grade.name}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                ) : members.gradeName(member.grade)}
+                            </td>
+                            {canManage && (
+                                <td className="pr-2 text-right">
+                                    <Button size="icon" variant="ghost-destructive" className="size-8" aria-label={`Remove ${member.fullName}`} onClick={() => members.remove(member)}>
+                                        <Trash2Icon className="size-4" />
+                                    </Button>
+                                </td>
+                            )}
+                        </tr>
                     ))}
-                </TableBody>
-            </Table>
+                    {!members.rows.length && (
+                        <tr><td colSpan={4} className="py-10 text-center text-muted-foreground">This group has no members.</td></tr>
+                    )}
+                </tbody>
+            </table>
+        </div>
+        <div className="flex items-center gap-2 border-t px-4 py-2 text-sm">
+            {canManage && members.grades.length > 0 && (
+                <Button size="sm" variant="secondary" onClick={members.add}><PlusIcon className="mr-1 size-4" /> Add Member</Button>
+            )}
+            <span className="ml-auto text-muted-foreground">Page {page}</span>
+            <Button size="sm" variant="outline-muted" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
+            <Button size="sm" variant="outline-muted" disabled={!members.hasMore} onClick={() => setPage(page + 1)}>Next</Button>
+        </div>
+    </>);
+}
+
+function GradesTab({ group }: { group: EverfallGroup }) {
+    const grades = [...Object.values(group.grades)].reverse();
+    return (
+        <ol className="min-h-0 grow overflow-y-auto p-2">
+            {grades.map((grade, index) => (
+                <li key={grade.grade} className="flex items-center gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-muted/30">
+                    <span className="w-8 text-right text-xs tabular-nums text-muted-foreground">{grade.grade}</span>
+                    <span className="font-medium">{grade.name}</span>
+                    {index === 0 && <span className="text-xs text-accent">Top Grade</span>}
+                </li>
+            ))}
+        </ol>
+    );
+}
+
+function CardTab({ group }: { group: EverfallGroup }) {
+    const card = useJobCard(group, true);
+    if (card.query.error) return <p className="p-4 text-sm text-destructive-inline">{errorText(card.query.error)}</p>;
+    if (!card.query.data) return <Loading />;
+    return (
+        <div className="grid grow content-start gap-6 p-4 lg:grid-cols-[1fr_20rem]">
+            <form
+                className="grid content-start gap-4"
+                onSubmit={(event) => { event.preventDefault(); card.save(); }}
+            >
+                <div className="grid gap-1.5">
+                    <Label htmlFor="card-title">Title</Label>
+                    <Input id="card-title" maxLength={CARD_TITLE_MAX} placeholder={group.label} value={card.title} onChange={(event) => card.setTitle(event.target.value)} />
+                </div>
+                <div className="grid gap-1.5">
+                    <Label htmlFor="card-logo">Logo URL</Label>
+                    <Input
+                        id="card-logo"
+                        maxLength={CARD_LOGO_MAX}
+                        placeholder="https://"
+                        value={card.logoUrl}
+                        className={cn(!card.logoValid && 'border-destructive')}
+                        onChange={(event) => card.setLogoUrl(event.target.value)}
+                    />
+                    {!card.logoValid && <p className="text-xs text-destructive-inline">The logo must be an https:// link.</p>}
+                </div>
+                <div className="flex gap-2">
+                    <Button type="submit" size="sm" disabled={!card.dirty || !card.logoValid}>Save Card</Button>
+                    <Button type="button" size="sm" variant="outline-muted" disabled={!card.dirty} onClick={card.reset}>Discard</Button>
+                </div>
+            </form>
+            <div className="grid content-start gap-2">
+                <span className="text-xs text-muted-foreground">{card.hasTemplate ? 'Preview' : 'No Saved Card'}</span>
+                <JobCardPreview group={group} title={card.title} logoUrl={card.logoUrl} />
+            </div>
         </div>
     );
 }
 
+function GroupProfile({ groupType, group, access, onChanged }: {
+    groupType: EverfallGroupType;
+    group: EverfallGroup;
+    access: PageAccess;
+    onChanged: () => void;
+}) {
+    const [tab, setTab] = useState<Tab>('members');
+    const showCard = groupType === 'job' && access.canEditCard;
+    const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
+        { id: 'members', label: 'Members', icon: <UsersIcon className="size-4" /> },
+        { id: 'grades', label: 'Grades', icon: <LayersIcon className="size-4" /> },
+        ...(showCard ? [{ id: 'card' as const, label: 'Wallet Card', icon: <CreditCardIcon className="size-4" /> }] : []),
+    ];
+    const current = tab === 'card' && !showCard ? 'members' : tab;
+    return (
+        <section className="flex min-h-0 flex-col rounded-lg border bg-card">
+            <header className="flex items-center gap-3 border-b px-4 py-3">
+                <IconTile tone={groupType === 'job' ? 'info' : 'warning'} style={jobBadgeStyle(group.color ?? null)} size="lg" className="text-sm font-bold">{groupInitials(group.label)}</IconTile>
+                <div className="min-w-0 grow">
+                    <h2 className="truncate text-lg font-semibold">{group.label}</h2>
+                    <div className="font-mono text-xs text-muted-foreground">{group.id}</div>
+                </div>
+                <dl className="flex gap-6 text-right">
+                    <div><dt className="text-xs text-muted-foreground">Members</dt><dd className="text-lg font-semibold tabular-nums">{numberFormatter.format(group.members)}</dd></div>
+                    <div><dt className="text-xs text-muted-foreground">Grades</dt><dd className="text-lg font-semibold tabular-nums">{Object.values(group.grades).length}</dd></div>
+                </dl>
+            </header>
+            <nav className="flex gap-5 border-b px-4">
+                {tabs.map((entry) => (
+                    <button
+                        key={entry.id}
+                        type="button"
+                        aria-pressed={current === entry.id}
+                        onClick={() => setTab(entry.id)}
+                        className={cn(
+                            '-mb-px flex items-center gap-1.5 border-b-2 py-2.5 text-sm',
+                            current === entry.id ? 'border-foreground font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
+                        )}
+                    >
+                        {entry.icon}{entry.label}
+                    </button>
+                ))}
+            </nav>
+            {current === 'members' && <MembersTab key={group.id} groupType={groupType} group={group} canManage={access.canManage} onChanged={onChanged} />}
+            {current === 'grades' && <GradesTab group={group} />}
+            {current === 'card' && <CardTab key={group.id} group={group} />}
+        </section>
+    );
+}
 
-//MARK: Page
+/** Jobs and gangs as a list beside the chosen group's Members, Grades and Wallet Card. */
 export default function GroupsPage() {
-    const { can, has, data: permissions } = useEverfallPermissions();
+    const access = useGroupsPage();
     const [groupType, setGroupType] = useState<EverfallGroupType>('job');
     const [selectedId, setSelectedId] = useState<string | null>(null);
-    const canView = can('ViewGroups');
-    const list = useEverfallQuery<EverfallGroupList>(canView ? 'groups.list' : null);
-    const groups = list.data ? Object.values(groupType === 'job' ? list.data.jobs : list.data.gangs) : [];
-    const selected = groups.find((group) => group.id === selectedId);
-
-    function handleTypeChange(value: string) {
-        setGroupType(value === 'gang' ? 'gang' : 'job');
-        setSelectedId(null);
-    }
+    const [search, setSearch] = useState('');
+    const groups = groupsOf(access.list.data, groupType);
+    const needle = search.trim().toLowerCase();
+    const shown = needle ? groups.filter((group) => group.label.toLowerCase().includes(needle) || group.id.includes(needle)) : groups;
+    const selected = groups.find((group) => group.id === selectedId) ?? shown[0];
+    const maxMembers = Math.max(1, ...groups.map((group) => group.members));
 
     return (
-        <div className="flex flex-col w-full gap-4 pb-4 [&>header]:mb-0">
+        <div className="flex w-full flex-col gap-4 pb-4 [&>header]:mb-0">
             <PageHeader title="Groups" icon={<BriefcaseIcon />} />
-
-            {permissions && !canView ? (
-                <Alert variant="destructive" className="mx-2 md:mx-0 w-auto">
+            {access.permissionsLoaded && !access.canView ? (
+                <Alert variant="destructive" className="mx-2 w-auto md:mx-0">
                     <AlertTitle>No Access</AlertTitle>
                     <AlertDescription>Your Everfall staff rank does not include ViewGroups.</AlertDescription>
                 </Alert>
-            ) : list.error ? (
-                <Alert variant="destructive" className="mx-2 md:mx-0 w-auto">
+            ) : access.list.error ? (
+                <Alert variant="destructive" className="mx-2 w-auto md:mx-0">
                     <AlertTitle>Failed to Load Groups</AlertTitle>
-                    <AlertDescription>{errorText(list.error)}</AlertDescription>
+                    <AlertDescription>{errorText(access.list.error)}</AlertDescription>
                 </Alert>
-            ) : !list.data ? <Loading /> : (
-                <div className="flex flex-col gap-3 mx-2 md:mx-0">
-                    <Tabs value={groupType} onValueChange={handleTypeChange}>
-                        <TabsList>
-                            <TabsTrigger value="job">Jobs</TabsTrigger>
-                            <TabsTrigger value="gang">Gangs</TabsTrigger>
-                        </TabsList>
-                    </Tabs>
-                    {groupType === 'job' && can('ManageGroups') && <RemovedJobsCard onChanged={() => list.mutate()} />}
-                    <div className="grid gap-4 lg:grid-cols-[minmax(12rem,16rem)_1fr] items-start">
-                        <div className="min-w-0 border rounded-lg bg-card overflow-y-auto max-h-[70vh]">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow className="hover:bg-transparent">
-                                        <TableHead>{groupType === 'job' ? 'Job' : 'Gang'}</TableHead>
-                                        <TableHead className="text-right">Members</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {groups.map((group) => (
-                                        <TableRow
-                                            key={group.id}
-                                            className={cn('cursor-pointer', group.id === selectedId && 'bg-muted')}
-                                            onClick={() => setSelectedId(group.id)}
-                                        >
-                                            <TableCell className="font-semibold">{group.label}</TableCell>
-                                            <TableCell className={cn('text-right tabular-nums', !group.members && 'text-muted-foreground/60')}>
-                                                {numberFormatter.format(group.members)}
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
+            ) : !access.list.data ? <Loading /> : (
+                <div className="mx-2 grid h-[calc(100vh-11rem)] min-h-[32rem] gap-4 md:mx-0 lg:grid-cols-[19rem_1fr]">
+                    <aside className="flex min-h-0 flex-col rounded-lg border bg-card">
+                        <div className="grid gap-2 border-b p-2">
+                            <TypeSwitch value={groupType} onChange={(type) => { setGroupType(type); setSelectedId(null); }} />
+                            <div className="relative">
+                                <SearchIcon className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+                                <Input className="h-9 pl-8" placeholder={groupType === 'job' ? 'Search Jobs' : 'Search Gangs'} value={search} onChange={(event) => setSearch(event.target.value)} />
+                            </div>
                         </div>
-                        {selected && (
-                            <GroupMembersCard
-                                key={`${groupType}:${selected.id}`}
-                                groupType={groupType}
-                                group={selected}
-                                canManage={can('ManageGroups')}
-                                canEditCard={can('ManageGroups') && has('groups.jobCard')}
-                                onChanged={() => list.mutate()}
-                            />
-                        )}
-                    </div>
+                        <ul className="min-h-0 grow overflow-y-auto p-1">
+                            {shown.map((group) => (
+                                <li key={group.id}>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedId(group.id)}
+                                        className={cn(
+                                            'flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left',
+                                            group.id === selected?.id ? 'bg-muted' : 'hover:bg-muted/40',
+                                        )}
+                                    >
+                                        <IconTile size="sm" tone={groupType === 'job' ? 'info' : 'warning'} style={jobBadgeStyle(group.color ?? null)} className="text-[0.625rem] font-bold">
+                                            {groupInitials(group.label)}
+                                        </IconTile>
+                                        <span className="min-w-0 grow">
+                                            <span className="block truncate text-sm font-medium">{group.label}</span>
+                                            <span className="mt-1 block h-1 overflow-hidden rounded-full bg-muted">
+                                                <span className="block h-full rounded-full bg-muted-foreground/50" style={{ width: `${Math.max(2, (group.members / maxMembers) * 100)}%` }} />
+                                            </span>
+                                        </span>
+                                        <span className={cn('w-10 text-right text-xs tabular-nums', group.members ? 'text-foreground' : 'text-muted-foreground/60')}>
+                                            {numberFormatter.format(group.members)}
+                                        </span>
+                                    </button>
+                                </li>
+                            ))}
+                            {!shown.length && <li className="py-8 text-center text-sm text-muted-foreground">No matches.</li>}
+                        </ul>
+                        {groupType === 'job' && access.canManage && <RemovedJobs onChanged={() => access.list.mutate()} />}
+                    </aside>
+                    {selected ? (
+                        <GroupProfile key={`${groupType}:${selected.id}`} groupType={groupType} group={selected} access={access} onChanged={() => access.list.mutate()} />
+                    ) : (
+                        <div className="rounded-lg border border-dashed" />
+                    )}
                 </div>
             )}
         </div>

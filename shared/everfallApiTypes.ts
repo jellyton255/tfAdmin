@@ -146,6 +146,8 @@ export type EverfallGroup = {
     label: string;
     grades: { grade: number; name: string }[];
     members: number;
+    /** the job's ef_scoreboard color; gangs and uncolored jobs have none */
+    color?: string;
 };
 export type EverfallGroupList = {
     jobs: EverfallGroup[];
