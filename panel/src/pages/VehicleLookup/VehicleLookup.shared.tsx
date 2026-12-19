@@ -7,7 +7,13 @@ import { useEverfallQuery } from "@/hooks/everfall";
 /** Everfall: an owned vehicle by plate (vehicles.byPlate), as ef_administration's vehicle lookup returns it. */
 export type VehicleDetails = {
     plate: string;
+    /** The spawn name. */
     vehicle: string;
+    /** Brand and model name, when the game knows the spawn name. */
+    label?: string;
+    /** The JG Vehicle Studio photo, then the photos to try when it fails. */
+    image?: string;
+    imageFallbacks?: string[];
     citizenid: string;
     garage?: string;
     depotprice: number;

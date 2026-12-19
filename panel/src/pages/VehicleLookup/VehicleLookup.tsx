@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { CarIcon, Loader2Icon, SearchIcon, SearchXIcon, TriangleAlertIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import VehicleImage from "@/components/VehicleImage";
 import { Input } from "@/components/ui/input";
 import {
     CopyCitizenId, FlagChip, Meter, Pips, StatusPill, UPGRADE_MAX, UPGRADE_ROWS, moneyFormat, usePlateSearch, useVehicleLookup, vehicleStatus,
@@ -18,7 +19,7 @@ function RailItem({ plate, selected, onSelect }: { plate: string; selected: bool
     let meta: ReactNode = 'Looking up';
     if (result.kind === 'found') {
         dot = vehicleStatus(result.vehicle).dot;
-        meta = result.vehicle.vehicle;
+        meta = result.vehicle.label ?? result.vehicle.vehicle;
     } else if (result.kind === 'missing') {
         meta = 'Not found';
     } else if (result.kind === 'failed') {
@@ -53,15 +54,22 @@ function Band({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function Inspector({ vehicle }: { vehicle: VehicleDetails }) {
-    const status = vehicleStatus(vehicle);
     const { upgrades } = vehicle.status;
     return (
         <div className="grid gap-4">
             <div className="flex items-center gap-3">
-                <span className={cn('flex size-10 items-center justify-center rounded-lg', status.tile)}><CarIcon className="size-5" /></span>
+                <VehicleImage
+                    key={vehicle.plate}
+                    image={vehicle.image ?? null}
+                    fallbacks={vehicle.imageFallbacks ?? []}
+                    label={vehicle.label ?? vehicle.vehicle}
+                    className="h-14 w-24"
+                />
                 <div className="min-w-0 grow">
                     <h2 className="font-mono text-xl font-bold tracking-wide">{vehicle.plate}</h2>
-                    <p className="text-sm text-muted-foreground">{vehicle.vehicle}</p>
+                    <p className="truncate text-sm text-muted-foreground">
+                        {vehicle.label ? <><span className="font-medium text-foreground">{vehicle.label}</span> · {vehicle.vehicle}</> : vehicle.vehicle}
+                    </p>
                 </div>
             </div>
             <div className="grid grid-cols-2 divide-x overflow-hidden rounded-lg border bg-background sm:grid-cols-4">
